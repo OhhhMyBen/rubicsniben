@@ -3,45 +3,57 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rubicsniben/main.dart';
 
 void main() {
-  testWidgets('Splash transitions to Home and navigates through patterns', (
+  testWidgets('Full 3x3 guide navigates steps, filters fixes, and steps moves', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const RubicsNiBenApp());
 
     // Splash screen shows app title
     expect(find.text('Rubics ni Ben'), findsOneWidget);
-    expect(find.text('Last-Layer 2D Pattern Guide'), findsOneWidget);
+    expect(find.text('Full 3x3 2D Cube Guide'), findsOneWidget);
 
     // Wait for 2s timer + 450ms fade transition
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
-    // Home screen renders header, notation button, and 3 step cards
-    expect(
-      find.text('Match your top layer pattern to finish your cube.'),
-      findsOneWidget,
-    );
+    // Home screen renders header, notation button, and 4 step cards
+    expect(find.text('Solve your 3x3 cube step by step.'), findsOneWidget);
     expect(find.text('What do R, U, F mean?'), findsOneWidget);
-    expect(find.text('Make the Yellow Cross'), findsOneWidget);
-    expect(find.text('Turn Top All Yellow'), findsOneWidget);
-    expect(find.text('Match Side Colors & Finish'), findsOneWidget);
+    expect(find.text('1st Layer — White Cross & Corners'), findsOneWidget);
+    expect(find.text('2nd Layer — Middle Row Edges'), findsOneWidget);
+    expect(find.text('3rd Layer — Make Top All Yellow'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('3rd Layer — Match Sides & Finish'),
+      200,
+    );
+    expect(find.text('3rd Layer — Match Sides & Finish'), findsOneWidget);
 
-    // Open Step 2 (OLL - 7 Patterns)
-    await tester.tap(find.text('Turn Top All Yellow'));
+    // Scroll back up and open Step 1 (1st Layer) to test Fix Mistakes filter
+    await tester.scrollUntilVisible(
+      find.text('1st Layer — White Cross & Corners'),
+      -200,
+    );
+    await tester.tap(find.text('1st Layer — White Cross & Corners'));
     await tester.pumpAndSettle();
-    expect(find.text('Sune'), findsOneWidget);
-    expect(find.text('7 moves'), findsWidgets);
+    expect(find.text('Fix Mistakes'), findsOneWidget);
+    expect(find.text('White Cross — Basic Tip'), findsOneWidget);
 
-    // Open Sune detail screen and step through moves
-    await tester.tap(find.text('Sune'));
+    await tester.tap(find.text('Fix Mistakes'));
     await tester.pumpAndSettle();
-    expect(find.text('Moves (1 of 7)'), findsOneWidget);
-    expect(find.text('Next Move'), findsOneWidget);
+    expect(find.text('Flipped Cross Edge Fix'), findsOneWidget);
+    expect(find.text('White Cross — Basic Tip'), findsNothing);
 
-    await tester.ensureVisible(find.text('Next Move'));
+    // Open Flipped Cross Edge Fix detail screen and step through moves
+    await tester.ensureVisible(find.text('Flipped Cross Edge Fix'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Flipped Cross Edge Fix'));
+    await tester.pumpAndSettle();
+    expect(find.text('FIX STUCK / FLIPPED PIECE'), findsOneWidget);
+    expect(find.text('Moves (1 of 4)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Next Move'), 200);
     await tester.tap(find.text('Next Move'));
     await tester.pumpAndSettle();
-    expect(find.text('Moves (2 of 7)'), findsOneWidget);
+    expect(find.text('Moves (2 of 4)'), findsOneWidget);
   });
 }

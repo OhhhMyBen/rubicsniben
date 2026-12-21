@@ -99,7 +99,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Last-Layer 2D Pattern Guide',
+              'Full 3x3 2D Cube Guide',
               style: TextStyle(
                 fontSize: 14,
                 color: AppTheme.textSecondary,

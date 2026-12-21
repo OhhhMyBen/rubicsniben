@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../models/cube_pattern.dart';
 import '../models/move_explanation.dart';
 import '../theme/app_theme.dart';
+import '../widgets/front_face_pattern.dart';
 import '../widgets/move_chip.dart';
 import '../widgets/notation_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
@@ -78,15 +79,53 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
             decoration: BoxDecoration(
               color: AppTheme.card,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.border),
+              border: Border.all(
+                color: widget.pattern.isFix
+                    ? AppTheme.warningAmber.withValues(alpha: 0.55)
+                    : AppTheme.border,
+              ),
             ),
             child: Column(
               children: [
-                TopLayerPatternCard(
-                  pattern: widget.pattern,
-                  size: 164,
-                  showSwapHint: true,
-                ),
+                if (widget.pattern.isFix) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.warningAmber.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppTheme.warningAmber.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      child: const Text(
+                        'FIX STUCK / FLIPPED PIECE',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.warningAmber,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                widget.pattern.isFrontView
+                    ? FrontFacePatternWidget(
+                        pattern: widget.pattern,
+                        size: 164,
+                        showHint: true,
+                      )
+                    : TopLayerPatternWidget(
+                        pattern: widget.pattern,
+                        size: 164,
+                        showSwapHint: true,
+                      ),
                 const SizedBox(height: 16),
                 Container(
                   width: double.infinity,

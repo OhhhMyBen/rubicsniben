@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
 
-class TopLayerPatternCard extends StatelessWidget {
+class TopLayerPatternWidget extends StatelessWidget {
   final CubePattern pattern;
   final double size;
   final bool showSwapHint;
 
-  const TopLayerPatternCard({
+  const TopLayerPatternWidget({
     super.key,
     required this.pattern,
     this.size = 116,

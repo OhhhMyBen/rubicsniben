@@ -1,9 +1,21 @@
 import 'package:flutter/material.dart';
 
 enum PatternStep {
-  yellowCross,
-  oll,
-  pll,
+  firstLayer,
+  secondLayer,
+  thirdLayerOll,
+  thirdLayerPll,
+}
+
+enum FrontMoveIndicator {
+  downToSlot,
+  cornerRight,
+  cornerFront,
+  cornerUp,
+  edgeRight,
+  edgeLeft,
+  fixPopOut,
+  fixFlipEdge,
 }
 
 class CubePattern {
@@ -11,28 +23,47 @@ class CubePattern {
   final String name;
   final String subtitle;
   final PatternStep step;
-  final List<Color> topGrid; // 9 stickers in row-major order (top-left to bottom-right)
-  final List<Color> topStrip; // 3 back-edge stickers (left to right)
-  final List<Color> bottomStrip; // 3 front-edge stickers (left to right)
-  final List<Color> leftStrip; // 3 left-edge stickers (top to bottom)
-  final List<Color> rightStrip; // 3 right-edge stickers (top to bottom)
+  final bool isFrontView;
+  final bool isFix;
+
+  /// 9 stickers in row-major order (top-left to bottom-right).
+  /// For top-down view: top face. For front view: front face.
+  final List<Color> topGrid;
+
+  /// 3 stickers along the top/back edge.
+  /// For front view: the front-facing stickers of the top layer strip.
+  final List<Color> topStrip;
+
+  /// 3 stickers along the bottom/front edge (unused on front view).
+  final List<Color> bottomStrip;
+
+  /// 3 stickers along the left edge (unused on front view).
+  final List<Color> leftStrip;
+
+  /// 3 stickers along the right edge (unused on front view).
+  final List<Color> rightStrip;
+
   final List<String> moves;
   final String holdTip;
-  final String? swapHint; // Optional plain-English note for PLL piece swaps
+  final String? swapHint;
+  final FrontMoveIndicator? frontIndicator;
 
   const CubePattern({
     required this.id,
     required this.name,
     required this.subtitle,
     required this.step,
+    this.isFrontView = false,
+    this.isFix = false,
     required this.topGrid,
     required this.topStrip,
-    required this.bottomStrip,
-    required this.leftStrip,
-    required this.rightStrip,
+    this.bottomStrip = const [],
+    this.leftStrip = const [],
+    this.rightStrip = const [],
     required this.moves,
     required this.holdTip,
     this.swapHint,
+    this.frontIndicator,
   });
 
   String get formula => moves.join(' ');

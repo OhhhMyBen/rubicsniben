@@ -18,6 +18,16 @@ class NotationData {
       plainEnglish: 'R2 — Turn the RIGHT side twice (half-turn 180°)',
     ),
     MoveExplanation(
+      move: 'L',
+      shortTitle: 'Left side DOWN',
+      plainEnglish: 'L — Turn the LEFT side DOWN (toward you)',
+    ),
+    MoveExplanation(
+      move: "L'",
+      shortTitle: 'Left side UP',
+      plainEnglish: "L' — Turn the LEFT side UP (away from you)",
+    ),
+    MoveExplanation(
       move: 'U',
       shortTitle: 'Top layer LEFT',
       plainEnglish: 'U — Turn the TOP layer LEFT (clockwise from above)',
@@ -41,6 +51,11 @@ class NotationData {
       move: "F'",
       shortTitle: 'Front face COUNTER-CW',
       plainEnglish: "F' — Turn the FRONT face counter-clockwise (to the left)",
+    ),
+    MoveExplanation(
+      move: 'F2',
+      shortTitle: 'Front face 180°',
+      plainEnglish: 'F2 — Turn the FRONT face twice (half-turn 180°)',
     ),
     MoveExplanation(
       move: 'D',

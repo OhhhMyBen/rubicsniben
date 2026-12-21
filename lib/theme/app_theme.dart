@@ -7,8 +7,10 @@ class AppTheme {
   static const Color cardElevated = Color(0xFF222634);
   static const Color border = Color(0xFF2A2F3E);
   static const Color accent = Color(0xFF3B82F6);
+  static const Color warningAmber = Color(0xFFF59E0B);
 
   // Cube sticker colors
+  static const Color stickerWhite = Color(0xFFF8FAFC);
   static const Color stickerYellow = Color(0xFFFACC15);
   static const Color stickerUnsolved = Color(0xFF2D3348);
   static const Color stickerRed = Color(0xFFEF4444);

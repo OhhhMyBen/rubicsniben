@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/patterns_data.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
+import '../widgets/front_face_pattern.dart';
 import '../widgets/notation_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
 import 'pattern_list_screen.dart';
@@ -28,9 +29,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crossPreview = PatternsData.byStep(PatternStep.yellowCross)[1];
-    final ollPreview = PatternsData.byStep(PatternStep.oll)[0];
-    final pllPreview = PatternsData.byStep(PatternStep.pll)[0];
+    final step1Preview = PatternsData.byStep(PatternStep.firstLayer)[2];
+    final step2Preview = PatternsData.byStep(PatternStep.secondLayer)[0];
+    final step3Preview = PatternsData.byStep(PatternStep.thirdLayerOll)[3];
+    final step4Preview = PatternsData.byStep(PatternStep.thirdLayerPll)[0];
 
     return Scaffold(
       appBar: AppBar(
@@ -68,7 +70,7 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Match your top layer pattern to finish your cube.',
+                  'Solve your 3x3 cube step by step.',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -78,7 +80,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'Keep the yellow center on top and follow the 3 steps below in order. Everything works offline.',
+                  'Follow Steps 1 to 4 in order. Includes simple fixes if a piece gets stuck or flipped. Everything works 100% offline.',
                   style: TextStyle(
                     fontSize: 13,
                     color: AppTheme.textSecondary,
@@ -91,43 +93,65 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 18),
           _StepCard(
             stepNumber: '1',
-            title: 'Make the Yellow Cross',
-            badge: 'Beginner Setup',
-            description: 'Turn the top edges yellow to form a plus (+) shape.',
-            previewPattern: crossPreview,
+            title: '1st Layer — White Cross & Corners',
+            badge: '6 Cards • + Fixes',
+            description:
+                'Build the white cross on the bottom and slot the 4 white corners.',
+            previewPattern: step1Preview,
             onTap: () => _openStep(
               context,
-              step: PatternStep.yellowCross,
-              title: 'Step 1: Yellow Cross',
-              subtitle: 'Pick the yellow shape you see on top right now.',
+              step: PatternStep.firstLayer,
+              title: 'Step 1: 1st Layer',
+              subtitle:
+                  'Keep White on the bottom. Match your piece or pick a Fix card.',
             ),
           ),
           const SizedBox(height: 12),
           _StepCard(
             stepNumber: '2',
-            title: 'Turn Top All Yellow',
-            badge: 'OLL — 7 Patterns',
-            description: 'Make every single sticker on the top face yellow.',
-            previewPattern: ollPreview,
+            title: '2nd Layer — Middle Row Edges',
+            badge: '3 Cards • + Fixes',
+            description:
+                'Slide middle-row edges left or right without breaking the 1st layer.',
+            previewPattern: step2Preview,
             onTap: () => _openStep(
               context,
-              step: PatternStep.oll,
-              title: 'Step 2: All Yellow Top',
-              subtitle: 'Match your top pattern after the yellow cross is done.',
+              step: PatternStep.secondLayer,
+              title: 'Step 2: 2nd Layer',
+              subtitle:
+                  'Keep White on the bottom. Send top edges to the left or right slot.',
             ),
           ),
           const SizedBox(height: 12),
           _StepCard(
             stepNumber: '3',
-            title: 'Match Side Colors & Finish',
-            badge: 'PLL — 6 Patterns',
-            description: 'Line up the side stickers around the top layer to solve.',
-            previewPattern: pllPreview,
+            title: '3rd Layer — Make Top All Yellow',
+            badge: 'Cross + 7 OLL',
+            description:
+                'Form the yellow cross, then turn the entire top face yellow.',
+            previewPattern: step3Preview,
             onTap: () => _openStep(
               context,
-              step: PatternStep.pll,
-              title: 'Step 3: Finish Sides',
-              subtitle: 'Match the side-color pattern to complete the cube.',
+              step: PatternStep.thirdLayerOll,
+              title: 'Step 3: All Yellow Top',
+              subtitle:
+                  'First make the yellow cross, then match one of the 7 OLL patterns.',
+            ),
+          ),
+          const SizedBox(height: 12),
+          _StepCard(
+            stepNumber: '4',
+            title: '3rd Layer — Match Sides & Finish',
+            badge: '6 PLL Patterns',
+            description:
+                'Line up the side colors around the top layer to finish the cube.',
+            previewPattern: step4Preview,
+            onTap: () => _openStep(
+              context,
+              step: PatternStep.thirdLayerPll,
+              title: 'Step 4: Finish Sides',
+              subtitle:
+                  'Match the side-color pattern to complete the cube.',
             ),
           ),
         ],
@@ -169,10 +193,15 @@ class _StepCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              TopLayerPatternCard(
-                pattern: previewPattern,
-                size: 72,
-              ),
+              previewPattern.isFrontView
+                  ? FrontFacePatternWidget(
+                      pattern: previewPattern,
+                      size: 72,
+                    )
+                  : TopLayerPatternWidget(
+                      pattern: previewPattern,
+                      size: 72,
+                    ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -228,7 +257,7 @@ class _StepCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textPrimary,
                       ),
