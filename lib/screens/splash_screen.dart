@@ -1,17 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import 'home_shell.dart';
+import 'home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
-  final bool isDarkMode;
-  final ValueChanged<bool> onThemeChanged;
-
-  const SplashScreen({
-    super.key,
-    required this.isDarkMode,
-    required this.onThemeChanged,
-  });
+  const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -28,10 +21,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 450),
-          pageBuilder: (_, _, _) => HomeShell(
-            isDarkMode: widget.isDarkMode,
-            onThemeChanged: widget.onThemeChanged,
-          ),
+          pageBuilder: (_, _, _) => const HomeScreen(),
           transitionsBuilder: (_, animation, _, child) {
             return FadeTransition(opacity: animation, child: child);
           },
@@ -48,77 +38,74 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const logoColors = [
+      AppTheme.stickerYellow,
+      AppTheme.stickerYellow,
+      AppTheme.stickerUnsolved,
+      AppTheme.stickerYellow,
+      AppTheme.accent,
+      AppTheme.stickerYellow,
+      AppTheme.stickerUnsolved,
+      AppTheme.stickerYellow,
+      AppTheme.stickerYellow,
+    ];
+
     return Scaffold(
-      backgroundColor: AppTheme.darkBackground,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Align(
-                alignment: Alignment.topRight,
-                child: Chip(
-                  avatar: Icon(Icons.offline_pin, color: AppTheme.success, size: 18),
-                  label: Text('100% Offline'),
-                  backgroundColor: AppTheme.darkCard,
-                  side: BorderSide(color: AppTheme.darkBorder),
+      backgroundColor: AppTheme.background,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.card,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: SizedBox(
+                width: 84,
+                height: 84,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(3, (row) {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(3, (col) {
+                        final color = logoColors[row * 3 + col];
+                        return Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        );
+                      }),
+                    );
+                  }),
                 ),
               ),
-              Column(
-                children: [
-                  Container(
-                    width: 112,
-                    height: 112,
-                    decoration: BoxDecoration(
-                      color: AppTheme.darkCard,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppTheme.darkBorder),
-                    ),
-                    child: const Icon(
-                      Icons.view_in_ar_rounded,
-                      size: 64,
-                      color: AppTheme.primaryAccent,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const Text(
-                    'Rubics ni Ben',
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFF1F5F9),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    "3x3 Rubik's Cube solver with smooth layer animations and step-by-step guides.",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF94A3B8),
-                    ),
-                  ),
-                ],
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Rubics ni Ben',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textPrimary,
+                letterSpacing: -0.5,
               ),
-              const Column(
-                children: [
-                  SizedBox(
-                    width: 180,
-                    child: LinearProgressIndicator(
-                      backgroundColor: AppTheme.darkCardElevated,
-                      color: AppTheme.primaryAccent,
-                    ),
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Initializing 3D Engine...',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                  ),
-                ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Last-Layer 2D Pattern Guide',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppTheme.textSecondary,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

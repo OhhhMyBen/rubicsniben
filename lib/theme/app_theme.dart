@@ -1,76 +1,80 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens and themes for Rubics ni Ben.
-/// Uses deep dark studio surfaces (#0F1117, #1A1D27) so the 6 Rubik's Cube
-/// sticker colors pop with maximum contrast.
 class AppTheme {
-  static const Color darkBackground = Color(0xFF0F1117);
-  static const Color darkSurface = Color(0xFF141720);
-  static const Color darkCard = Color(0xFF1A1D27);
-  static const Color darkCardElevated = Color(0xFF232735);
-  static const Color darkBorder = Color(0xFF2D3343);
+  // Core dark theme palette
+  static const Color background = Color(0xFF0F1117);
+  static const Color card = Color(0xFF1A1D27);
+  static const Color cardElevated = Color(0xFF222634);
+  static const Color border = Color(0xFF2A2F3E);
+  static const Color accent = Color(0xFF3B82F6);
 
-  static const Color primaryAccent = Color(0xFF4D8EFF);
-  static const Color primaryLight = Color(0xFFADC6FF);
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFFACC15);
-  static const Color error = Color(0xFFFFB4AB);
+  // Cube sticker colors
+  static const Color stickerYellow = Color(0xFFFACC15);
+  static const Color stickerUnsolved = Color(0xFF2D3348);
+  static const Color stickerRed = Color(0xFFEF4444);
+  static const Color stickerOrange = Color(0xFFF97316);
+  static const Color stickerGreen = Color(0xFF22C55E);
+  static const Color stickerBlue = Color(0xFF3B82F6);
 
-  // Standard 6-face Rubik's Cube sticker colors
-  static const Color cubeWhite = Color(0xFFF8FAFC);
-  static const Color cubeYellow = Color(0xFFFACC15);
-  static const Color cubeRed = Color(0xFFEF4444);
-  static const Color cubeOrange = Color(0xFFF97316);
-  static const Color cubeGreen = Color(0xFF22C55E);
-  static const Color cubeBlue = Color(0xFF3B82F6);
+  // Text colors
+  static const Color textPrimary = Color(0xFFF8FAFC);
+  static const Color textSecondary = Color(0xFF94A3B8);
 
   static ThemeData darkTheme() {
+    const colorScheme = ColorScheme.dark(
+      primary: accent,
+      secondary: stickerYellow,
+      surface: card,
+      onPrimary: Colors.white,
+      onSurface: textPrimary,
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: darkBackground,
-      colorScheme: const ColorScheme.dark(
-        primary: primaryAccent,
-        onPrimary: Color(0xFF001C46),
-        secondary: Color(0xFF304671),
-        onSecondary: Color(0xFFD8E2FF),
-        surface: darkCard,
-        onSurface: Color(0xFFF1F5F9),
-        error: error,
-      ),
-      cardTheme: CardThemeData(
-        color: darkCard,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: darkBorder),
-        ),
-      ),
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: background,
+      cardColor: card,
       appBarTheme: const AppBarTheme(
-        backgroundColor: darkBackground,
+        backgroundColor: background,
+        foregroundColor: textPrimary,
         elevation: 0,
         centerTitle: false,
+        titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: textPrimary,
+          letterSpacing: -0.3,
+        ),
       ),
-    );
-  }
-
-  static ThemeData lightTheme() {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: const Color(0xFFF5F7FC),
-      colorScheme: const ColorScheme.light(
-        primary: Color(0xFF0058BE),
-        onPrimary: Colors.white,
-        surface: Colors.white,
-        onSurface: Color(0xFF11131A),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          textStyle: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
-      cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 0,
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: textPrimary,
+          side: const BorderSide(color: border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFFC2C6D6)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
     );
