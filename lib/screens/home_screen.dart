@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import '../data/patterns_data.dart';
+import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/notation_sheet.dart';
+import '../widgets/settings_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
 import 'pattern_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final AppSettings settings;
+
+  const HomeScreen({super.key, required this.settings});
 
   void _openStep(
     BuildContext context, {
@@ -19,6 +23,7 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => PatternListScreen(
+          settings: settings,
           step: step,
           title: title,
           subtitle: subtitle,
@@ -34,128 +39,188 @@ class HomeScreen extends StatelessWidget {
     final step3Preview = PatternsData.byStep(PatternStep.thirdLayerOll)[3];
     final step4Preview = PatternsData.byStep(PatternStep.thirdLayerPll)[0];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Rubics ni Ben'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: TextButton.icon(
-              onPressed: () => NotationSheet.show(context),
-              icon: const Icon(Icons.help_outline_rounded, size: 18),
-              label: const Text('What do R, U, F mean?'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppTheme.accent,
-                backgroundColor: AppTheme.accent.withValues(alpha: 0.12),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        final baseLabel = settings.baseColor.label;
+        final topLabel = settings.baseColor.oppositeLabel;
+        final textPrimary = AppTheme.textPrimaryOf(context);
+        final textSecondary = AppTheme.textSecondaryOf(context);
+        final border = AppTheme.borderOf(context);
+        final cardColor = AppTheme.cardOf(context);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Rubics ni Ben'),
+            actions: [
+              TextButton.icon(
+                onPressed: () => NotationSheet.show(context, settings: settings),
+                icon: const Icon(Icons.help_outline_rounded, size: 18),
+                label: const Text('R, U, F?'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.accent,
+                  backgroundColor: AppTheme.accent.withValues(alpha: 0.12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-            ),
+              IconButton(
+                onPressed: () => SettingsSheet.show(context, settings),
+                icon: const Icon(Icons.settings_outlined),
+                tooltip: 'Settings',
+              ),
+            ],
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppTheme.border),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Solve your 3x3 cube step by step.',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
-                    height: 1.25,
-                  ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: border),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  'Follow Steps 1 to 4 in order. Includes simple fixes if a piece gets stuck or flipped. Everything works 100% offline.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
-                    height: 1.4,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Solve your 3x3 cube step by step.',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: textPrimary,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Base color: $baseLabel on bottom ($topLabel on top). Follow Steps 1 to 4 in order — 100% offline.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: () => SettingsSheet.show(context, settings),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.bgOf(context),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: border),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: settings.baseColor.color,
+                                borderRadius: BorderRadius.circular(3),
+                                border: Border.all(color: border),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Base: $baseLabel  •  Tap to change theme or base',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 18),
+              _StepCard(
+                stepNumber: '1',
+                title: '1st Layer — $baseLabel Cross & Corners',
+                badge: '6 Cards • + Fixes',
+                description:
+                    'Build the ${baseLabel.toLowerCase()} cross on the bottom and slot the 4 corners.',
+                previewPattern: step1Preview,
+                settings: settings,
+                onTap: () => _openStep(
+                  context,
+                  step: PatternStep.firstLayer,
+                  title: 'Step 1: 1st Layer',
+                  subtitle:
+                      'Keep $baseLabel on the bottom. Match your piece or pick a Fix card.',
+                ),
+              ),
+              const SizedBox(height: 12),
+              _StepCard(
+                stepNumber: '2',
+                title: '2nd Layer — Middle Row Edges',
+                badge: '3 Cards • + Fixes',
+                description:
+                    'Slide middle-row edges left or right without breaking the 1st layer.',
+                previewPattern: step2Preview,
+                settings: settings,
+                onTap: () => _openStep(
+                  context,
+                  step: PatternStep.secondLayer,
+                  title: 'Step 2: 2nd Layer',
+                  subtitle:
+                      'Keep $baseLabel on the bottom. Send top edges to the left or right slot.',
+                ),
+              ),
+              const SizedBox(height: 12),
+              _StepCard(
+                stepNumber: '3',
+                title: '3rd Layer — Make Top All $topLabel',
+                badge: 'Cross + 7 OLL',
+                description:
+                    'Form the ${topLabel.toLowerCase()} cross, then turn the entire top face ${topLabel.toLowerCase()}.',
+                previewPattern: step3Preview,
+                settings: settings,
+                onTap: () => _openStep(
+                  context,
+                  step: PatternStep.thirdLayerOll,
+                  title: 'Step 3: All $topLabel Top',
+                  subtitle:
+                      'First make the ${topLabel.toLowerCase()} cross, then match one of the 7 OLL patterns.',
+                ),
+              ),
+              const SizedBox(height: 12),
+              _StepCard(
+                stepNumber: '4',
+                title: '3rd Layer — Match Sides & Finish',
+                badge: '6 PLL Patterns',
+                description:
+                    'Line up the side colors around the top layer to finish the cube.',
+                previewPattern: step4Preview,
+                settings: settings,
+                onTap: () => _openStep(
+                  context,
+                  step: PatternStep.thirdLayerPll,
+                  title: 'Step 4: Finish Sides',
+                  subtitle:
+                      'Match the side-color pattern to complete the cube.',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 18),
-          _StepCard(
-            stepNumber: '1',
-            title: '1st Layer — White Cross & Corners',
-            badge: '6 Cards • + Fixes',
-            description:
-                'Build the white cross on the bottom and slot the 4 white corners.',
-            previewPattern: step1Preview,
-            onTap: () => _openStep(
-              context,
-              step: PatternStep.firstLayer,
-              title: 'Step 1: 1st Layer',
-              subtitle:
-                  'Keep White on the bottom. Match your piece or pick a Fix card.',
-            ),
-          ),
-          const SizedBox(height: 12),
-          _StepCard(
-            stepNumber: '2',
-            title: '2nd Layer — Middle Row Edges',
-            badge: '3 Cards • + Fixes',
-            description:
-                'Slide middle-row edges left or right without breaking the 1st layer.',
-            previewPattern: step2Preview,
-            onTap: () => _openStep(
-              context,
-              step: PatternStep.secondLayer,
-              title: 'Step 2: 2nd Layer',
-              subtitle:
-                  'Keep White on the bottom. Send top edges to the left or right slot.',
-            ),
-          ),
-          const SizedBox(height: 12),
-          _StepCard(
-            stepNumber: '3',
-            title: '3rd Layer — Make Top All Yellow',
-            badge: 'Cross + 7 OLL',
-            description:
-                'Form the yellow cross, then turn the entire top face yellow.',
-            previewPattern: step3Preview,
-            onTap: () => _openStep(
-              context,
-              step: PatternStep.thirdLayerOll,
-              title: 'Step 3: All Yellow Top',
-              subtitle:
-                  'First make the yellow cross, then match one of the 7 OLL patterns.',
-            ),
-          ),
-          const SizedBox(height: 12),
-          _StepCard(
-            stepNumber: '4',
-            title: '3rd Layer — Match Sides & Finish',
-            badge: '6 PLL Patterns',
-            description:
-                'Line up the side colors around the top layer to finish the cube.',
-            previewPattern: step4Preview,
-            onTap: () => _openStep(
-              context,
-              step: PatternStep.thirdLayerPll,
-              title: 'Step 4: Finish Sides',
-              subtitle:
-                  'Match the side-color pattern to complete the cube.',
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -166,6 +231,7 @@ class _StepCard extends StatelessWidget {
   final String badge;
   final String description;
   final CubePattern previewPattern;
+  final AppSettings settings;
   final VoidCallback onTap;
 
   const _StepCard({
@@ -174,13 +240,18 @@ class _StepCard extends StatelessWidget {
     required this.badge,
     required this.description,
     required this.previewPattern,
+    required this.settings,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final border = AppTheme.borderOf(context);
+
     return Material(
-      color: AppTheme.card,
+      color: AppTheme.cardOf(context),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -189,17 +260,19 @@ class _StepCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppTheme.border),
+            border: Border.all(color: border),
           ),
           child: Row(
             children: [
               previewPattern.isFrontView
                   ? FrontFacePatternWidget(
                       pattern: previewPattern,
+                      settings: settings,
                       size: 72,
                     )
                   : TopLayerPatternWidget(
                       pattern: previewPattern,
+                      settings: settings,
                       size: 72,
                     ),
               const SizedBox(width: 16),
@@ -236,17 +309,17 @@ class _StepCard extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.cardElevated,
+                              color: AppTheme.elevatedOf(context),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppTheme.border),
+                              border: Border.all(color: border),
                             ),
                             child: Text(
                               badge,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.textSecondary,
+                                color: textSecondary,
                               ),
                             ),
                           ),
@@ -256,27 +329,27 @@ class _StepCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textSecondary,
+                        color: textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppTheme.textSecondary,
+                color: textSecondary,
               ),
             ],
           ),

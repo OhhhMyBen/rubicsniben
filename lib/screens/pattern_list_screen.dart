@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import '../data/patterns_data.dart';
+import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/notation_sheet.dart';
+import '../widgets/settings_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
 import 'pattern_detail_screen.dart';
 
 enum _PatternFilter { all, solve, fix }
 
 class PatternListScreen extends StatefulWidget {
+  final AppSettings settings;
   final PatternStep step;
   final String title;
   final String subtitle;
 
   const PatternListScreen({
     super.key,
+    required this.settings,
     required this.step,
     required this.title,
     required this.subtitle,
@@ -46,9 +50,15 @@ class _PatternListScreenState extends State<PatternListScreen> {
         title: Text(widget.title),
         actions: [
           IconButton(
-            onPressed: () => NotationSheet.show(context),
+            onPressed: () =>
+                NotationSheet.show(context, settings: widget.settings),
             icon: const Icon(Icons.help_outline_rounded),
             tooltip: 'What do R, U, F mean?',
+          ),
+          IconButton(
+            onPressed: () => SettingsSheet.show(context, widget.settings),
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Settings',
           ),
         ],
       ),
@@ -59,9 +69,9 @@ class _PatternListScreenState extends State<PatternListScreen> {
           children: [
             Text(
               widget.subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
             if (_showFilters) ...[
@@ -102,10 +112,14 @@ class _PatternListScreenState extends State<PatternListScreen> {
                   final pattern = patterns[index];
                   return _PatternGridCard(
                     pattern: pattern,
+                    settings: widget.settings,
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => PatternDetailScreen(pattern: pattern),
+                          builder: (_) => PatternDetailScreen(
+                            pattern: pattern,
+                            settings: widget.settings,
+                          ),
                         ),
                       );
                     },
@@ -141,14 +155,14 @@ class _FilterPill extends StatelessWidget {
       selected: selected,
       onSelected: (_) => onTap(),
       selectedColor: activeColor.withValues(alpha: 0.2),
-      backgroundColor: AppTheme.card,
+      backgroundColor: AppTheme.cardOf(context),
       side: BorderSide(
-        color: selected ? activeColor : AppTheme.border,
+        color: selected ? activeColor : AppTheme.borderOf(context),
       ),
       labelStyle: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: selected ? activeColor : AppTheme.textSecondary,
+        color: selected ? activeColor : AppTheme.textSecondaryOf(context),
       ),
       showCheckmark: false,
       shape: RoundedRectangleBorder(
@@ -160,10 +174,12 @@ class _FilterPill extends StatelessWidget {
 
 class _PatternGridCard extends StatelessWidget {
   final CubePattern pattern;
+  final AppSettings settings;
   final VoidCallback onTap;
 
   const _PatternGridCard({
     required this.pattern,
+    required this.settings,
     required this.onTap,
   });
 
@@ -171,9 +187,11 @@ class _PatternGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final moveCount = pattern.moves.length;
     final moveLabel = moveCount == 1 ? '1 move' : '$moveCount moves';
+    final border = AppTheme.borderOf(context);
+    final displayName = settings.adaptColorText(pattern.name);
 
     return Material(
-      color: AppTheme.card,
+      color: AppTheme.cardOf(context),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -185,7 +203,7 @@ class _PatternGridCard extends StatelessWidget {
             border: Border.all(
               color: pattern.isFix
                   ? AppTheme.warningAmber.withValues(alpha: 0.55)
-                  : AppTheme.border,
+                  : border,
             ),
           ),
           child: Column(
@@ -224,10 +242,12 @@ class _PatternGridCard extends StatelessWidget {
                   child: pattern.isFrontView
                       ? FrontFacePatternWidget(
                           pattern: pattern,
+                          settings: settings,
                           size: 102,
                         )
                       : TopLayerPatternWidget(
                           pattern: pattern,
+                          settings: settings,
                           size: 102,
                         ),
                 ),
@@ -236,14 +256,14 @@ class _PatternGridCard extends StatelessWidget {
               Column(
                 children: [
                   Text(
-                    pattern.name,
+                    displayName,
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: AppTheme.textPrimaryOf(context),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -253,9 +273,9 @@ class _PatternGridCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.cardElevated,
+                      color: AppTheme.elevatedOf(context),
                       borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: AppTheme.border),
+                      border: Border.all(color: border),
                     ),
                     child: Text(
                       moveLabel,

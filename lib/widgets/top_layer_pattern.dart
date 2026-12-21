@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
+import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
 
 class TopLayerPatternWidget extends StatelessWidget {
   final CubePattern pattern;
+  final AppSettings? settings;
   final double size;
   final bool showSwapHint;
 
   const TopLayerPatternWidget({
     super.key,
     required this.pattern,
+    this.settings,
     this.size = 116,
     this.showSwapHint = false,
   });
+
+  Color _resolveColor(BuildContext context, Color raw) {
+    if (raw == AppTheme.stickerUnsolved) {
+      return AppTheme.unsolvedOf(context);
+    }
+    return settings?.mapStickerColor(raw) ?? raw;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +33,13 @@ class TopLayerPatternWidget extends StatelessWidget {
     final cellSize = (gridSize - (cellGap * 2)) / 3;
     final stickerRadius = (cellSize * 0.22).clamp(3.0, 8.0);
     final stripRadius = (stripThickness * 0.45).clamp(2.0, 6.0);
+    final borderColor = AppTheme.borderOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+
+    final resolvedTop = pattern.topStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedBottom = pattern.bottomStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedLeft = pattern.leftStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedRight = pattern.rightStrip.map((c) => _resolveColor(context, c)).toList();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -33,21 +50,19 @@ class TopLayerPatternWidget extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Top (Back) edge strip
               _HorizontalStrip(
-                colors: pattern.topStrip,
+                colors: resolvedTop,
                 cellSize: cellSize,
                 cellGap: cellGap,
                 thickness: stripThickness,
                 radius: stripRadius,
               ),
               SizedBox(height: gap),
-              // Middle row: Left strip + 3x3 Top Grid + Right strip
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   _VerticalStrip(
-                    colors: pattern.leftStrip,
+                    colors: resolvedLeft,
                     cellSize: cellSize,
                     cellGap: cellGap,
                     thickness: stripThickness,
@@ -64,8 +79,8 @@ class TopLayerPatternWidget extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: List.generate(3, (col) {
                             final idx = row * 3 + col;
-                            final color = pattern.topGrid[idx];
-                            final isYellow = color == AppTheme.stickerYellow;
+                            final raw = pattern.topGrid[idx];
+                            final color = _resolveColor(context, raw);
                             return Container(
                               width: cellSize,
                               height: cellSize,
@@ -73,9 +88,7 @@ class TopLayerPatternWidget extends StatelessWidget {
                                 color: color,
                                 borderRadius: BorderRadius.circular(stickerRadius),
                                 border: Border.all(
-                                  color: isYellow
-                                      ? const Color(0xFFFDE047).withValues(alpha: 0.45)
-                                      : AppTheme.border,
+                                  color: borderColor,
                                   width: 1,
                                 ),
                               ),
@@ -87,7 +100,7 @@ class TopLayerPatternWidget extends StatelessWidget {
                   ),
                   SizedBox(width: gap),
                   _VerticalStrip(
-                    colors: pattern.rightStrip,
+                    colors: resolvedRight,
                     cellSize: cellSize,
                     cellGap: cellGap,
                     thickness: stripThickness,
@@ -96,9 +109,8 @@ class TopLayerPatternWidget extends StatelessWidget {
                 ],
               ),
               SizedBox(height: gap),
-              // Bottom (Front) edge strip
               _HorizontalStrip(
-                colors: pattern.bottomStrip,
+                colors: resolvedBottom,
                 cellSize: cellSize,
                 cellGap: cellGap,
                 thickness: stripThickness,
@@ -130,10 +142,10 @@ class TopLayerPatternWidget extends StatelessWidget {
                 Flexible(
                   child: Text(
                     pattern.swapHint!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
+                      color: textPrimary,
                     ),
                   ),
                 ),

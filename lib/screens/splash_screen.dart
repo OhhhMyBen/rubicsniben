@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../models/app_settings.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final AppSettings settings;
+
+  const SplashScreen({super.key, required this.settings});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -21,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 450),
-          pageBuilder: (_, _, _) => const HomeScreen(),
+          pageBuilder: (_, _, _) => HomeScreen(settings: widget.settings),
           transitionsBuilder: (_, animation, _, child) {
             return FadeTransition(opacity: animation, child: child);
           },
@@ -38,20 +41,21 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const logoColors = [
-      AppTheme.stickerYellow,
-      AppTheme.stickerYellow,
-      AppTheme.stickerUnsolved,
-      AppTheme.stickerYellow,
+    final topColor = widget.settings.baseColor.oppositeColor;
+    final unsolved = AppTheme.unsolvedOf(context);
+    final logoColors = [
+      topColor,
+      topColor,
+      unsolved,
+      topColor,
       AppTheme.accent,
-      AppTheme.stickerYellow,
-      AppTheme.stickerUnsolved,
-      AppTheme.stickerYellow,
-      AppTheme.stickerYellow,
+      topColor,
+      unsolved,
+      topColor,
+      topColor,
     ];
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -59,9 +63,9 @@ class _SplashScreenState extends State<SplashScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppTheme.card,
+                color: AppTheme.cardOf(context),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppTheme.border),
+                border: Border.all(color: AppTheme.borderOf(context)),
               ),
               child: SizedBox(
                 width: 84,
@@ -88,21 +92,21 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Rubics ni Ben',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
+                color: AppTheme.textPrimaryOf(context),
                 letterSpacing: -0.5,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Full 3x3 2D Cube Guide',
               style: TextStyle(
                 fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: AppTheme.textSecondaryOf(context),
               ),
             ),
           ],

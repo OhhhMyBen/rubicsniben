@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
 import '../data/notation_data.dart';
+import '../models/app_settings.dart';
 import '../theme/app_theme.dart';
 
 class NotationSheet extends StatelessWidget {
-  const NotationSheet({super.key});
+  final AppSettings? settings;
 
-  static Future<void> show(BuildContext context) {
+  const NotationSheet({super.key, this.settings});
+
+  static Future<void> show(BuildContext context, {AppSettings? settings}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.card,
+      backgroundColor: AppTheme.cardOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => const NotationSheet(),
+      builder: (_) => NotationSheet(settings: settings),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final border = AppTheme.borderOf(context);
+    final bg = AppTheme.bgOf(context);
+    final elevated = AppTheme.elevatedOf(context);
+    final topLabel = settings?.baseColor.oppositeLabel.toLowerCase() ?? 'yellow';
+
     return DraggableScrollableSheet(
       initialChildSize: 0.72,
       minChildSize: 0.45,
@@ -35,7 +45,7 @@ class NotationSheet extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppTheme.border,
+                    color: border,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -43,7 +53,7 @@ class NotationSheet extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -52,15 +62,15 @@ class NotationSheet extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: textPrimary,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'Hold the yellow center on TOP and follow each letter.',
+                          'Hold the $topLabel center on TOP and follow each letter.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppTheme.textSecondary,
+                            color: textSecondary,
                           ),
                         ),
                       ],
@@ -68,7 +78,7 @@ class NotationSheet extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close, color: AppTheme.textSecondary),
+                    icon: Icon(Icons.close, color: textSecondary),
                   ),
                 ],
               ),
@@ -83,9 +93,9 @@ class NotationSheet extends StatelessWidget {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppTheme.background,
+                        color: bg,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.border),
+                        border: Border.all(color: border),
                       ),
                       child: Row(
                         children: [
@@ -94,9 +104,9 @@ class NotationSheet extends StatelessWidget {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppTheme.cardElevated,
+                              color: elevated,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppTheme.border),
+                              border: Border.all(color: border),
                             ),
                             child: Text(
                               item.move,
@@ -115,18 +125,18 @@ class NotationSheet extends StatelessWidget {
                               children: [
                                 Text(
                                   item.shortTitle,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.textPrimary,
+                                    color: textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   item.plainEnglish,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.textSecondary,
+                                    color: textSecondary,
                                   ),
                                 ),
                               ],

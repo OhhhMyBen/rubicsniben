@@ -28,11 +28,13 @@ class MoveChip extends StatelessWidget {
     } else if (isCompleted) {
       bgColor = AppTheme.accent.withValues(alpha: 0.16);
       borderColor = AppTheme.accent.withValues(alpha: 0.45);
-      textColor = const Color(0xFF93C5FD);
+      textColor = AppTheme.isDark(context)
+          ? const Color(0xFF93C5FD)
+          : AppTheme.accent;
     } else {
-      bgColor = AppTheme.cardElevated;
-      borderColor = AppTheme.border;
-      textColor = AppTheme.textPrimary;
+      bgColor = AppTheme.elevatedOf(context);
+      borderColor = AppTheme.borderOf(context);
+      textColor = AppTheme.textPrimaryOf(context);
     }
 
     return Material(

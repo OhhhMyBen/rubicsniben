@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
+import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
 
 class FrontFacePatternWidget extends StatelessWidget {
   final CubePattern pattern;
+  final AppSettings? settings;
   final double size;
   final bool showHint;
 
   const FrontFacePatternWidget({
     super.key,
     required this.pattern,
+    this.settings,
     this.size = 116,
     this.showHint = false,
   });
+
+  Color _resolveColor(BuildContext context, Color raw) {
+    if (raw == AppTheme.stickerUnsolved) {
+      return AppTheme.unsolvedOf(context);
+    }
+    return settings?.mapStickerColor(raw) ?? raw;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +35,8 @@ class FrontFacePatternWidget extends StatelessWidget {
     final stripRadius = (stripHeight * 0.4).clamp(2.0, 6.0);
 
     final badgeColor = pattern.isFix ? AppTheme.warningAmber : AppTheme.accent;
+    final borderColor = AppTheme.borderOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -38,11 +50,11 @@ class FrontFacePatternWidget extends StatelessWidget {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Top-layer strip peeking above the front face
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(3, (i) {
-                      final color = pattern.topStrip[i];
+                      final raw = pattern.topStrip[i];
+                      final color = _resolveColor(context, raw);
                       return Container(
                         width: cellSize,
                         height: stripHeight,
@@ -50,9 +62,7 @@ class FrontFacePatternWidget extends StatelessWidget {
                           color: color,
                           borderRadius: BorderRadius.circular(stripRadius),
                           border: Border.all(
-                            color: color == AppTheme.stickerUnsolved
-                                ? AppTheme.border
-                                : Colors.white.withValues(alpha: 0.28),
+                            color: borderColor,
                             width: 1,
                           ),
                         ),
@@ -60,7 +70,6 @@ class FrontFacePatternWidget extends StatelessWidget {
                     }),
                   ),
                   SizedBox(height: gap),
-                  // 3x3 Front Face Grid
                   SizedBox(
                     width: gridSize,
                     height: gridSize,
@@ -71,7 +80,8 @@ class FrontFacePatternWidget extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: List.generate(3, (col) {
                             final idx = row * 3 + col;
-                            final color = pattern.topGrid[idx];
+                            final raw = pattern.topGrid[idx];
+                            final color = _resolveColor(context, raw);
                             return Container(
                               width: cellSize,
                               height: cellSize,
@@ -79,9 +89,7 @@ class FrontFacePatternWidget extends StatelessWidget {
                                 color: color,
                                 borderRadius: BorderRadius.circular(stickerRadius),
                                 border: Border.all(
-                                  color: color == AppTheme.stickerUnsolved
-                                      ? AppTheme.border
-                                      : Colors.white.withValues(alpha: 0.25),
+                                  color: borderColor,
                                   width: 1,
                                 ),
                               ),
@@ -95,6 +103,7 @@ class FrontFacePatternWidget extends StatelessWidget {
               ),
               if (pattern.frontIndicator != null)
                 _buildIndicatorBadge(
+                  context: context,
                   indicator: pattern.frontIndicator!,
                   badgeColor: badgeColor,
                   size: size,
@@ -122,11 +131,12 @@ class FrontFacePatternWidget extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    pattern.swapHint!,
-                    style: const TextStyle(
+                    settings?.adaptColorText(pattern.swapHint!) ??
+                        pattern.swapHint!,
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
+                      color: textPrimary,
                     ),
                   ),
                 ),
@@ -160,6 +170,7 @@ class FrontFacePatternWidget extends StatelessWidget {
   }
 
   Widget _buildIndicatorBadge({
+    required BuildContext context,
     required FrontMoveIndicator indicator,
     required Color badgeColor,
     required double size,
@@ -192,7 +203,7 @@ class FrontFacePatternWidget extends StatelessWidget {
           width: badgeSize,
           height: badgeSize,
           decoration: BoxDecoration(
-            color: AppTheme.background.withValues(alpha: 0.9),
+            color: AppTheme.bgOf(context).withValues(alpha: 0.92),
             shape: BoxShape.circle,
             border: Border.all(color: badgeColor, width: 1.5),
           ),

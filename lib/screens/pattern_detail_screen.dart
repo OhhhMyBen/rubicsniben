@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../models/move_explanation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/move_chip.dart';
 import '../widgets/notation_sheet.dart';
+import '../widgets/settings_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
 
 class PatternDetailScreen extends StatefulWidget {
   final CubePattern pattern;
+  final AppSettings settings;
 
   const PatternDetailScreen({
     super.key,
     required this.pattern,
+    required this.settings,
   });
 
   @override
@@ -23,19 +27,28 @@ class PatternDetailScreen extends StatefulWidget {
 class _PatternDetailScreenState extends State<PatternDetailScreen> {
   int _currentMoveIndex = 0;
 
+  void _triggerHaptic() {
+    if (widget.settings.hapticsEnabled) {
+      HapticFeedback.selectionClick();
+    }
+  }
+
   void _nextMove() {
     if (_currentMoveIndex < widget.pattern.moves.length - 1) {
+      _triggerHaptic();
       setState(() => _currentMoveIndex++);
     }
   }
 
   void _previousMove() {
     if (_currentMoveIndex > 0) {
+      _triggerHaptic();
       setState(() => _currentMoveIndex--);
     }
   }
 
   void _resetMoves() {
+    _triggerHaptic();
     setState(() => _currentMoveIndex = 0);
   }
 
@@ -45,7 +58,7 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Copied: ${widget.pattern.formula}'),
-        backgroundColor: AppTheme.cardElevated,
+        backgroundColor: AppTheme.elevatedOf(context),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -59,240 +72,265 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
     final isFirst = _currentMoveIndex == 0;
     final isLast = _currentMoveIndex == moves.length - 1;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.pattern.name),
-        actions: [
-          IconButton(
-            onPressed: () => NotationSheet.show(context),
-            icon: const Icon(Icons.help_outline_rounded),
-            tooltip: 'Notation Legend',
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        children: [
-          // Top 2D Pattern Card + How to Hold It tip
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: widget.pattern.isFix
-                    ? AppTheme.warningAmber.withValues(alpha: 0.55)
-                    : AppTheme.border,
+    return ListenableBuilder(
+      listenable: widget.settings,
+      builder: (context, _) {
+        final border = AppTheme.borderOf(context);
+        final cardColor = AppTheme.cardOf(context);
+        final textPrimary = AppTheme.textPrimaryOf(context);
+        final textSecondary = AppTheme.textSecondaryOf(context);
+        final displayName = widget.settings.adaptColorText(widget.pattern.name);
+        final displayHoldTip =
+            widget.settings.adaptColorText(widget.pattern.holdTip);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(displayName),
+            actions: [
+              IconButton(
+                onPressed: () =>
+                    NotationSheet.show(context, settings: widget.settings),
+                icon: const Icon(Icons.help_outline_rounded),
+                tooltip: 'Notation Legend',
               ),
-            ),
-            child: Column(
-              children: [
-                if (widget.pattern.isFix) ...[
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.warningAmber.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppTheme.warningAmber.withValues(alpha: 0.6),
+              IconButton(
+                onPressed: () => SettingsSheet.show(context, widget.settings),
+                icon: const Icon(Icons.settings_outlined),
+                tooltip: 'Settings',
+              ),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: widget.pattern.isFix
+                        ? AppTheme.warningAmber.withValues(alpha: 0.55)
+                        : border,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    if (widget.pattern.isFix) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.warningAmber.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppTheme.warningAmber.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          child: const Text(
+                            'FIX STUCK / FLIPPED PIECE',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.warningAmber,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                         ),
                       ),
-                      child: const Text(
-                        'FIX STUCK / FLIPPED PIECE',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.warningAmber,
-                          letterSpacing: 0.5,
+                      const SizedBox(height: 12),
+                    ],
+                    widget.pattern.isFrontView
+                        ? FrontFacePatternWidget(
+                            pattern: widget.pattern,
+                            settings: widget.settings,
+                            size: 164,
+                            showHint: widget.settings.showBeginnerHints,
+                          )
+                        : TopLayerPatternWidget(
+                            pattern: widget.pattern,
+                            settings: widget.settings,
+                            size: 164,
+                            showSwapHint: widget.settings.showBeginnerHints,
+                          ),
+                    if (widget.settings.showBeginnerHints) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppTheme.bgOf(context),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: border),
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                widget.pattern.isFrontView
-                    ? FrontFacePatternWidget(
-                        pattern: widget.pattern,
-                        size: 164,
-                        showHint: true,
-                      )
-                    : TopLayerPatternWidget(
-                        pattern: widget.pattern,
-                        size: 164,
-                        showSwapHint: true,
-                      ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppTheme.background,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.pan_tool_alt_rounded,
-                        size: 18,
-                        color: AppTheme.stickerYellow,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'How to Hold It',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.stickerYellow,
-                              ),
+                            const Icon(
+                              Icons.pan_tool_alt_rounded,
+                              size: 18,
+                              color: AppTheme.stickerYellow,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.pattern.holdTip,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: AppTheme.textPrimary,
-                                height: 1.35,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'How to Hold It',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.stickerYellow,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    displayHoldTip,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: textPrimary,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
                     ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Moves (${_currentMoveIndex + 1} of ${moves.length})',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: textSecondary,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: _copyMoves,
+                          icon: const Icon(Icons.copy_rounded, size: 16),
+                          label: const Text('Copy Moves'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.accent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: List.generate(moves.length, (i) {
+                        return MoveChip(
+                          move: moves[i],
+                          isActive: i == _currentMoveIndex,
+                          isCompleted: i < _currentMoveIndex,
+                          onTap: () {
+                            _triggerHaptic();
+                            setState(() => _currentMoveIndex = i);
+                          },
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: AppTheme.accent.withValues(alpha: 0.45),
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Full Algorithm Chips + Copy Button
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppTheme.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const Text(
+                      'CURRENT MOVE',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.accent,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Text(
-                      'Moves (${_currentMoveIndex + 1} of ${moves.length})',
-                      style: const TextStyle(
-                        fontSize: 14,
+                      widget.settings.showBeginnerHints
+                          ? explanation.plainEnglish
+                          : explanation.move,
+                      style: TextStyle(
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textSecondary,
+                        color: textPrimary,
+                        height: 1.35,
                       ),
                     ),
-                    TextButton.icon(
-                      onPressed: _copyMoves,
-                      icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy Moves'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.accent,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: isFirst ? null : _previousMove,
+                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                          label: const Text('Prev'),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: _resetMoves,
+                          child: const Icon(Icons.refresh_rounded, size: 20),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: isLast ? null : _nextMove,
+                            icon: Icon(
+                              isLast
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.arrow_forward_rounded,
+                              size: 18,
+                            ),
+                            label: Text(isLast ? 'Done!' : 'Next Move'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: List.generate(moves.length, (i) {
-                    return MoveChip(
-                      move: moves[i],
-                      isActive: i == _currentMoveIndex,
-                      isCompleted: i < _currentMoveIndex,
-                      onTap: () => setState(() => _currentMoveIndex = i),
-                    );
-                  }),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-
-          // Step-by-Step Guided Move Translation + Controls
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppTheme.accent.withValues(alpha: 0.45)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'CURRENT MOVE',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.accent,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  explanation.plainEnglish,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: isFirst ? null : _previousMove,
-                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text('Prev'),
-                    ),
-                    const SizedBox(width: 8),
-                    OutlinedButton(
-                      onPressed: _resetMoves,
-                      child: const Icon(Icons.refresh_rounded, size: 20),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: isLast ? null : _nextMove,
-                        icon: Icon(
-                          isLast
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.arrow_forward_rounded,
-                          size: 18,
-                        ),
-                        label: Text(isLast ? 'Done!' : 'Next Move'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
