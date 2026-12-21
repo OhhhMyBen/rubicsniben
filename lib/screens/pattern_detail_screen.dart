@@ -7,8 +7,10 @@ import '../theme/app_theme.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/move_chip.dart';
 import '../widgets/notation_sheet.dart';
+import '../widgets/orientation_mini_cube.dart';
 import '../widgets/settings_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
+import 'expanded_move_screen.dart';
 
 class PatternDetailScreen extends StatefulWidget {
   final CubePattern pattern;
@@ -52,6 +54,22 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
     setState(() => _currentMoveIndex = 0);
   }
 
+  Future<void> _openExpandedFocus() async {
+    final updatedIndex = await Navigator.of(context).push<int>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => ExpandedMoveScreen(
+          pattern: widget.pattern,
+          initialIndex: _currentMoveIndex,
+          settings: widget.settings,
+        ),
+      ),
+    );
+    if (updatedIndex != null && mounted) {
+      setState(() => _currentMoveIndex = updatedIndex);
+    }
+  }
+
   Future<void> _copyMoves() async {
     await Clipboard.setData(ClipboardData(text: widget.pattern.formula));
     if (!mounted) return;
@@ -83,6 +101,25 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
         final displayHoldTip =
             widget.settings.adaptColorText(widget.pattern.holdTip);
 
+        final patternWidget = widget.pattern.isFrontView
+            ? FrontFacePatternWidget(
+                pattern: widget.pattern,
+                settings: widget.settings,
+                size: 140,
+                showHint: widget.settings.showBeginnerHints,
+              )
+            : TopLayerPatternWidget(
+                pattern: widget.pattern,
+                settings: widget.settings,
+                size: 140,
+                showSwapHint: widget.settings.showBeginnerHints,
+              );
+
+        final orientationWidget = OrientationMiniCubeWidget(
+          pattern: widget.pattern,
+          settings: widget.settings,
+        );
+
         return Scaffold(
           appBar: AppBar(
             title: Text(displayName),
@@ -103,8 +140,9 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
+              // Pattern Diagram + OrientationMiniCubeWidget side-by-side
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: cardColor,
                   borderRadius: BorderRadius.circular(20),
@@ -144,19 +182,33 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    widget.pattern.isFrontView
-                        ? FrontFacePatternWidget(
-                            pattern: widget.pattern,
-                            settings: widget.settings,
-                            size: 164,
-                            showHint: widget.settings.showBeginnerHints,
-                          )
-                        : TopLayerPatternWidget(
-                            pattern: widget.pattern,
-                            settings: widget.settings,
-                            size: 164,
-                            showSwapHint: widget.settings.showBeginnerHints,
-                          ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth < 310) {
+                          return Column(
+                            children: [
+                              patternWidget,
+                              const SizedBox(height: 14),
+                              orientationWidget,
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              flex: 5,
+                              child: Center(child: patternWidget),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              flex: 5,
+                              child: orientationWidget,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                     if (widget.settings.showBeginnerHints) ...[
                       const SizedBox(height: 16),
                       Container(
@@ -208,6 +260,8 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Full Algorithm Chips + Copy Button
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -263,6 +317,8 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Current Move Card + Expand Focus Button + Controls
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -275,26 +331,70 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'CURRENT MOVE',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.accent,
-                        letterSpacing: 0.8,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'CURRENT MOVE',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.accent,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _openExpandedFocus,
+                          icon: const Icon(
+                            Icons.open_in_full_rounded,
+                            size: 20,
+                            color: AppTheme.accent,
+                          ),
+                          tooltip: 'Expanded Focus View',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.settings.showBeginnerHints
-                          ? explanation.plainEnglish
-                          : explanation.move,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                        height: 1.35,
-                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.accent.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.accent),
+                          ),
+                          child: Text(
+                            currentMove,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.accent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            widget.settings.showBeginnerHints
+                                ? explanation.plainEnglish
+                                : explanation.shortTitle,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: textPrimary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 18),
                     Row(

@@ -51,6 +51,11 @@ class PatternsData {
       moves: ['F2'],
       holdTip:
           'Keep White on the bottom. Match the top-front edge color with its center, then turn Front 180° (F2).',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Matching Center Face',
+      orientationTip: 'Aligned white edge at front-top',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'White edge moves from top down to bottom cross',
     ),
     const CubePattern(
@@ -70,6 +75,11 @@ class PatternsData {
       moves: ["F'", 'U', "L'", "U'"],
       holdTip:
           'Hold the flipped white-edge at the front-top. This flips it cleanly into the cross.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Flipped Edge Face',
+      orientationTip: 'Flipped white edge facing you at top',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Flips the front-top edge and slots it to the bottom',
     ),
     const CubePattern(
@@ -88,6 +98,11 @@ class PatternsData {
       moves: ['R', 'U', "R'"],
       holdTip:
           'Keep White on the bottom. Put the matching corner directly above its target slot in front-right.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Target Front Face',
+      orientationTip: 'Empty Slot on Front-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Drops front-right corner down into bottom-right slot',
     ),
     const CubePattern(
@@ -106,6 +121,11 @@ class PatternsData {
       moves: ["F'", "U'", 'F'],
       holdTip:
           'Keep White on the bottom. Put the matching corner directly above its target slot in front-right.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'White Sticker Facing You',
+      orientationTip: 'Empty Slot on Front-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Inserts front-facing white corner into bottom-right',
     ),
     const CubePattern(
@@ -124,6 +144,11 @@ class PatternsData {
       moves: ['R', 'U2', "R'", "U'", 'R', 'U', "R'"],
       holdTip:
           'Keep White on the bottom. Hold the corner with White facing up directly above the front-right slot.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Target Front Face',
+      orientationTip: 'Empty Slot on Front-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Rotates top-facing white corner into bottom-right',
     ),
     const CubePattern(
@@ -143,6 +168,11 @@ class PatternsData {
       moves: ['R', 'U', "R'"],
       holdTip:
           'Hold the stuck or twisted white corner in the front-right bottom slot. Run this to pop it out to the top layer.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Front Face',
+      orientationTip: 'Stuck Corner at Bottom Front-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Pops stuck corner up so you can re-insert it',
     ),
 
@@ -165,6 +195,11 @@ class PatternsData {
       moves: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'],
       holdTip:
           'Match the front-top edge with its center color. The top sticker matches the RIGHT face.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Matched Center Face',
+      orientationTip: 'Target Slot on Middle-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Slides top edge down into the right middle slot',
     ),
     const CubePattern(
@@ -183,6 +218,11 @@ class PatternsData {
       moves: ["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"],
       holdTip:
           'Match the front-top edge with its center color. The top sticker matches the LEFT face.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Matched Center Face',
+      orientationTip: 'Target Slot on Middle-Left',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Slides top edge down into the left middle slot',
     ),
     const CubePattern(
@@ -202,6 +242,11 @@ class PatternsData {
       moves: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'],
       holdTip:
           'Hold the stuck or flipped middle edge in the front-right slot. Run this to pop it out to the top layer.',
+      topLabel: 'Yellow (White on Bottom)',
+      frontLabel: 'Front Face',
+      orientationTip: 'Stuck Edge on Middle-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Pops middle edge to top so you can insert it cleanly',
     ),
 
@@ -220,6 +265,11 @@ class PatternsData {
       rightStrip: _strip({1}),
       moves: ['F', 'R', 'U', "R'", "U'", "F'", 'U2', 'F', 'U', 'R', "U'", "R'", "F'"],
       holdTip: 'Only the center sticker is yellow. Hold the cube from any side.',
+      topLabel: 'Yellow',
+      frontLabel: 'Any Side Face',
+      orientationTip: 'Any front face works for Dot',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'cross_l_shape',
@@ -233,6 +283,11 @@ class PatternsData {
       rightStrip: _strip({1}),
       moves: ['F', 'U', 'R', "U'", "R'", "F'"],
       holdTip: 'Hold the yellow L-shape in the back-left corner (like 9 o’clock).',
+      topLabel: 'Yellow',
+      frontLabel: 'Empty Edges Front & Right',
+      orientationTip: 'Yellow L-Shape at Back-Left (9 o’clock)',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'cross_line',
@@ -246,6 +301,11 @@ class PatternsData {
       rightStrip: _strip({}),
       moves: ['F', 'R', 'U', "R'", "U'", "F'"],
       holdTip: 'Hold the yellow line horizontally (left to right), never front to back.',
+      topLabel: 'Yellow',
+      frontLabel: 'Side With Yellow Edge Sticker',
+      orientationTip: 'Line Runs Left ↔ Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_sune',
@@ -259,6 +319,11 @@ class PatternsData {
       rightStrip: _strip({0}),
       moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'"],
       holdTip: 'Hold the single yellow corner at the front-left before starting.',
+      topLabel: 'Yellow',
+      frontLabel: 'Yellow Corner on Front-Left',
+      orientationTip: 'Fish Head Pointing Front-Left',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_antisune',
@@ -272,6 +337,11 @@ class PatternsData {
       rightStrip: _strip({}),
       moves: ['R', 'U2', "R'", "U'", 'R', "U'", "R'"],
       holdTip: 'Hold the single yellow corner at the back-right before starting.',
+      topLabel: 'Yellow',
+      frontLabel: 'Yellow Sticker on Front-Right',
+      orientationTip: 'Fish Head Pointing Back-Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_h',
@@ -285,6 +355,11 @@ class PatternsData {
       rightStrip: _strip({}),
       moves: ['R', 'U', "R'", 'U', 'R', "U'", "R'", 'U', 'R', 'U2', "R'"],
       holdTip: 'Hold the cube so the two pairs of yellow headlights face front and back.',
+      topLabel: 'Yellow',
+      frontLabel: 'Pair of Yellow Headlights',
+      orientationTip: 'Headlights Facing Front & Back',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_pi',
@@ -298,6 +373,11 @@ class PatternsData {
       rightStrip: _strip({}),
       moves: ['R', 'U2', 'R2', "U'", 'R2', "U'", 'R2', 'U2', 'R'],
       holdTip: 'Hold the two yellow headlights on the LEFT side.',
+      topLabel: 'Yellow',
+      frontLabel: 'Yellow Sticker on Front-Right',
+      orientationTip: 'Headlights on Left Side',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_u',
@@ -311,6 +391,11 @@ class PatternsData {
       rightStrip: _strip({}),
       moves: ['R2', 'D', "R'", 'U2', 'R', "D'", "R'", 'U2', "R'"],
       holdTip: 'Hold the two solved yellow corners in the back, headlights facing you.',
+      topLabel: 'Yellow',
+      frontLabel: 'Pair of Yellow Headlights',
+      orientationTip: 'Headlights Facing You',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_t',
@@ -324,6 +409,11 @@ class PatternsData {
       rightStrip: _strip({}),
       moves: ['r', 'U', "R'", "U'", "r'", 'F', 'R', "F'"],
       holdTip: 'Hold the two solved yellow corners on the RIGHT side.',
+      topLabel: 'Yellow',
+      frontLabel: 'Yellow Sticker on Front-Left',
+      orientationTip: 'Solved Corners on Right',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
     CubePattern(
       id: 'oll_l',
@@ -337,6 +427,11 @@ class PatternsData {
       rightStrip: _strip({0}),
       moves: ["F'", 'r', 'U', "R'", "U'", "r'", 'F', 'R'],
       holdTip: 'Hold one yellow side sticker at the front-left facing you, and one at back-right.',
+      topLabel: 'Yellow',
+      frontLabel: 'Yellow Sticker on Front-Left',
+      orientationTip: 'Diagonal Solved Corners',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
     ),
 
     // =========================================================================
@@ -354,6 +449,11 @@ class PatternsData {
       rightStrip: const [_b, _o, _r],
       moves: ['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"],
       holdTip: 'Hold the matching corner headlights on the LEFT side.',
+      topLabel: 'Yellow',
+      frontLabel: '2-Sticker Block on Front-Left',
+      orientationTip: 'Headlights on Left',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Swaps right corners & left-right edges',
     ),
     CubePattern(
@@ -368,6 +468,11 @@ class PatternsData {
       rightStrip: const [_b, _r, _r],
       moves: ['F', 'R', "U'", "R'", "U'", 'R', 'U', "R'", "F'", 'R', 'U', "R'", "U'", "R'", 'F', 'R', "F'"],
       holdTip: 'Hold the solved 2x1 corner-edge block at the front-left.',
+      topLabel: 'Yellow',
+      frontLabel: 'Solved Block on Front-Left',
+      orientationTip: 'Solved Corner-Edge at Front-Left',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Swaps front-right & back-left corners',
     ),
     CubePattern(
@@ -382,6 +487,11 @@ class PatternsData {
       rightStrip: const [_r, _o, _r],
       moves: ['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2'],
       holdTip: 'Hold the fully solved solid color bar at the BACK.',
+      topLabel: 'Yellow',
+      frontLabel: 'Unsolved Edge Facing You',
+      orientationTip: 'Solved Bar at Back',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Cycles Front → Right → Left edges',
     ),
     CubePattern(
@@ -396,6 +506,11 @@ class PatternsData {
       rightStrip: const [_r, _gr, _r],
       moves: ['R2', 'U', 'R', 'U', "R'", "U'", "R'", "U'", "R'", 'U', "R'"],
       holdTip: 'Hold the fully solved solid color bar at the BACK.',
+      topLabel: 'Yellow',
+      frontLabel: 'Unsolved Edge Facing You',
+      orientationTip: 'Solved Bar at Back',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Cycles Front → Left → Right edges',
     ),
     CubePattern(
@@ -410,6 +525,11 @@ class PatternsData {
       rightStrip: const [_r, _o, _r],
       moves: ['M2', 'U', 'M2', 'U2', 'M2', 'U', 'M2'],
       holdTip: 'All corners are solved. Hold the cube from any angle.',
+      topLabel: 'Yellow',
+      frontLabel: 'Any Side Face',
+      orientationTip: 'Any angle works (Opposite Swap)',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Swaps Front ↔ Back and Left ↔ Right edges',
     ),
     CubePattern(
@@ -424,6 +544,11 @@ class PatternsData {
       rightStrip: const [_r, _gr, _r],
       moves: ['M2', 'U', 'M2', 'U', "M'", 'U2', 'M2', 'U2', "M'", 'U2'],
       holdTip: 'Hold the cube so the Front and Right edges need to swap.',
+      topLabel: 'Yellow',
+      frontLabel: 'Edge Swapping With Right',
+      orientationTip: 'Front ↔ Right Edge Swap',
+      topFaceColor: _y,
+      frontFaceColor: _gr,
       swapHint: 'Swaps Front ↔ Right and Back ↔ Left edges',
     ),
   ];

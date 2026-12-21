@@ -5,87 +5,92 @@ class NotationData {
     MoveExplanation(
       move: 'R',
       shortTitle: 'Right side UP',
-      plainEnglish: 'R — Turn the RIGHT side UP (away from you)',
+      plainEnglish: 'Turn the RIGHT side UP (away from you)',
     ),
     MoveExplanation(
       move: "R'",
       shortTitle: 'Right side DOWN',
-      plainEnglish: "R' — Turn the RIGHT side DOWN (toward you)",
+      plainEnglish: 'Turn the RIGHT side DOWN (toward you)',
     ),
     MoveExplanation(
       move: 'R2',
       shortTitle: 'Right side 180°',
-      plainEnglish: 'R2 — Turn the RIGHT side twice (half-turn 180°)',
+      plainEnglish: 'Turn the RIGHT side twice (180°)',
     ),
     MoveExplanation(
       move: 'L',
       shortTitle: 'Left side DOWN',
-      plainEnglish: 'L — Turn the LEFT side DOWN (toward you)',
+      plainEnglish: 'Turn the LEFT side DOWN (toward you)',
     ),
     MoveExplanation(
       move: "L'",
       shortTitle: 'Left side UP',
-      plainEnglish: "L' — Turn the LEFT side UP (away from you)",
+      plainEnglish: 'Turn the LEFT side UP (away from you)',
     ),
     MoveExplanation(
       move: 'U',
       shortTitle: 'Top layer LEFT',
-      plainEnglish: 'U — Turn the TOP layer LEFT (clockwise from above)',
+      plainEnglish: 'Turn the TOP layer LEFT (clockwise)',
     ),
     MoveExplanation(
       move: "U'",
       shortTitle: 'Top layer RIGHT',
-      plainEnglish: "U' — Turn the TOP layer RIGHT (counter-clockwise)",
+      plainEnglish: 'Turn the TOP layer RIGHT (counter-clockwise)',
     ),
     MoveExplanation(
       move: 'U2',
       shortTitle: 'Top layer 180°',
-      plainEnglish: 'U2 — Turn the TOP layer twice (half-turn 180°)',
+      plainEnglish: 'Turn the TOP layer twice (180°)',
     ),
     MoveExplanation(
       move: 'F',
-      shortTitle: 'Front face CLOCKWISE',
-      plainEnglish: 'F — Turn the FRONT face clockwise (to the right)',
+      shortTitle: 'Front face RIGHT',
+      plainEnglish: 'Turn the FRONT face RIGHT (clockwise)',
     ),
     MoveExplanation(
       move: "F'",
-      shortTitle: 'Front face COUNTER-CW',
-      plainEnglish: "F' — Turn the FRONT face counter-clockwise (to the left)",
+      shortTitle: 'Front face LEFT',
+      plainEnglish: 'Turn the FRONT face LEFT (counter-clockwise)',
     ),
     MoveExplanation(
       move: 'F2',
       shortTitle: 'Front face 180°',
-      plainEnglish: 'F2 — Turn the FRONT face twice (half-turn 180°)',
+      plainEnglish: 'Turn the FRONT face twice (180°)',
     ),
     MoveExplanation(
       move: 'D',
       shortTitle: 'Bottom layer RIGHT',
-      plainEnglish: 'D — Turn the BOTTOM layer to the right',
+      plainEnglish: 'Turn the BOTTOM layer RIGHT',
     ),
     MoveExplanation(
       move: "D'",
       shortTitle: 'Bottom layer LEFT',
-      plainEnglish: "D' — Turn the BOTTOM layer to the left",
+      plainEnglish: 'Turn the BOTTOM layer LEFT',
     ),
     MoveExplanation(
       move: 'r',
       shortTitle: 'Right 2 layers UP',
-      plainEnglish: 'r — Turn the RIGHT + MIDDLE layers UP together',
+      plainEnglish: 'Turn the RIGHT + MIDDLE layers UP together',
     ),
     MoveExplanation(
       move: "r'",
       shortTitle: 'Right 2 layers DOWN',
-      plainEnglish: "r' — Turn the RIGHT + MIDDLE layers DOWN together",
+      plainEnglish: 'Turn the RIGHT + MIDDLE layers DOWN together',
     ),
     MoveExplanation(
-      move: 'M2',
-      shortTitle: 'Middle slice 180°',
-      plainEnglish: 'M2 — Turn the vertical MIDDLE slice twice (180°)',
+      move: 'M',
+      shortTitle: 'Middle slice DOWN',
+      plainEnglish: 'Turn the vertical MIDDLE slice DOWN (toward you)',
     ),
     MoveExplanation(
       move: "M'",
       shortTitle: 'Middle slice UP',
-      plainEnglish: "M' — Turn the vertical MIDDLE slice UP (away from you)",
+      plainEnglish: 'Turn the vertical MIDDLE slice UP (away from you)',
+    ),
+    MoveExplanation(
+      move: 'M2',
+      shortTitle: 'Middle slice 180°',
+      plainEnglish: 'Turn the vertical MIDDLE slice twice (180°)',
     ),
   ];
 
@@ -98,7 +103,7 @@ class NotationData {
         MoveExplanation(
           move: move,
           shortTitle: 'Turn $move',
-          plainEnglish: '$move — Perform the $move turn',
+          plainEnglish: 'Perform the $move turn',
         );
   }
 }

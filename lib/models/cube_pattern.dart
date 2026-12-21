@@ -45,6 +45,11 @@ class CubePattern {
 
   final List<String> moves;
   final String holdTip;
+  final String topLabel;
+  final String frontLabel;
+  final String orientationTip;
+  final Color topFaceColor;
+  final Color frontFaceColor;
   final String? swapHint;
   final FrontMoveIndicator? frontIndicator;
 
@@ -62,6 +67,11 @@ class CubePattern {
     this.rightStrip = const [],
     required this.moves,
     required this.holdTip,
+    required this.topLabel,
+    required this.frontLabel,
+    required this.orientationTip,
+    required this.topFaceColor,
+    required this.frontFaceColor,
     this.swapHint,
     this.frontIndicator,
   });
