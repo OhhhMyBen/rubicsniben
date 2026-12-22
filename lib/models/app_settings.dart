@@ -57,11 +57,13 @@ class AppSettings extends ChangeNotifier {
   CubeBaseColor _baseColor = CubeBaseColor.white;
   bool _showBeginnerHints = true;
   bool _hapticsEnabled = true;
+  bool _use3dView = true;
 
   ThemeMode get themeMode => _themeMode;
   CubeBaseColor get baseColor => _baseColor;
   bool get showBeginnerHints => _showBeginnerHints;
   bool get hapticsEnabled => _hapticsEnabled;
+  bool get use3dView => _use3dView;
 
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
@@ -88,6 +90,12 @@ class AppSettings extends ChangeNotifier {
   void setHapticsEnabled(bool value) {
     if (_hapticsEnabled == value) return;
     _hapticsEnabled = value;
+    notifyListeners();
+  }
+
+  void setUse3dView(bool value) {
+    if (_use3dView == value) return;
+    _use3dView = value;
     notifyListeners();
   }
 

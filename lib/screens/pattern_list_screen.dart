@@ -3,6 +3,7 @@ import '../data/patterns_data.dart';
 import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
+import '../widgets/f2l_cube_3d.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/notation_sheet.dart';
 import '../widgets/settings_sheet.dart';
@@ -55,7 +56,10 @@ class _PatternListScreenState extends State<PatternListScreen> {
       patterns = all;
     }
 
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: widget.settings,
+      builder: (context, _) {
+        return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
@@ -163,6 +167,8 @@ class _PatternListScreenState extends State<PatternListScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }
@@ -272,17 +278,23 @@ class _PatternGridCard extends StatelessWidget {
                 const SizedBox(height: 4),
               Expanded(
                 child: Center(
-                  child: pattern.isFrontView
-                      ? FrontFacePatternWidget(
+                  child: settings.use3dView
+                      ? Cube3dWidget(
                           pattern: pattern,
                           settings: settings,
                           size: 102,
                         )
-                      : TopLayerPatternWidget(
-                          pattern: pattern,
-                          settings: settings,
-                          size: 102,
-                        ),
+                      : pattern.isFrontView
+                          ? FrontFacePatternWidget(
+                              pattern: pattern,
+                              settings: settings,
+                              size: 102,
+                            )
+                          : TopLayerPatternWidget(
+                              pattern: pattern,
+                              settings: settings,
+                              size: 102,
+                            ),
                 ),
               ),
               const SizedBox(height: 8),

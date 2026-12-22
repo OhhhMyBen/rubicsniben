@@ -540,17 +540,23 @@ class _StepCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              previewPattern.isFrontView
-                  ? FrontFacePatternWidget(
+              settings.use3dView
+                  ? Cube3dWidget(
                       pattern: previewPattern,
                       settings: settings,
                       size: 72,
                     )
-                  : TopLayerPatternWidget(
-                      pattern: previewPattern,
-                      settings: settings,
-                      size: 72,
-                    ),
+                  : previewPattern.isFrontView
+                      ? FrontFacePatternWidget(
+                          pattern: previewPattern,
+                          settings: settings,
+                          size: 72,
+                        )
+                      : TopLayerPatternWidget(
+                          pattern: previewPattern,
+                          settings: settings,
+                          size: 72,
+                        ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

@@ -102,11 +102,12 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
         final displayHoldTip =
             widget.settings.adaptColorText(widget.pattern.holdTip);
 
-        final patternWidget = widget.pattern.is3dF2l
-            ? F2lCube3dWidget(
+        final patternWidget = (widget.pattern.is3dF2l || widget.settings.use3dView)
+            ? Cube3dWidget(
                 pattern: widget.pattern,
                 settings: widget.settings,
                 size: 140,
+                showSwapHint: widget.settings.showBeginnerHints,
               )
             : widget.pattern.isFrontView
                 ? FrontFacePatternWidget(

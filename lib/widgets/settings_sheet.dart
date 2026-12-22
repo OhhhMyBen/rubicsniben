@@ -253,6 +253,27 @@ class SettingsSheet extends StatelessWidget {
                       children: [
                         SwitchListTile(
                           title: Text(
+                            '3D Isometric Cube View',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: textPrimary,
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Show 3D Top + Front + Right cube on all steps',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: textSecondary,
+                            ),
+                          ),
+                          value: settings.use3dView,
+                          activeThumbColor: AppTheme.accent,
+                          onChanged: settings.setUse3dView,
+                        ),
+                        Divider(height: 1, color: border),
+                        SwitchListTile(
+                          title: Text(
                             'Plain-English Guided Hints',
                             style: TextStyle(
                               fontSize: 14,
