@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:rubicsniben/data/f2l_data.dart';
 import 'package:rubicsniben/data/patterns_data.dart';
 import 'package:rubicsniben/main.dart';
 import 'package:rubicsniben/models/cube_pattern.dart';
@@ -18,6 +19,8 @@ void main() {
     for (final pll in plls) {
       expect(pll.swapArrows.isNotEmpty, isTrue, reason: '${pll.name} arrows');
     }
+
+    expect(F2lData.allCases.length, 41);
   });
 
   testWidgets(
@@ -132,5 +135,33 @@ void main() {
 
     expect(find.text('Solves (1)'), findsOneWidget);
     expect(find.text('#1'), findsOneWidget);
+  });
+
+  testWidgets('F2L 3D section opens 41 CubeSkills cases and detail view', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const RubicsNiBenApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('F2L — First Two Layers (3D)'),
+      200,
+    );
+    await tester.ensureVisible(find.text('F2L — First Two Layers (3D)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('F2L — First Two Layers (3D)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('F2L — 41 Cases (3D)'), findsOneWidget);
+    expect(find.text('Basic Insert 1'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Basic Insert 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Basic Insert 1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Moves (1 of 4)'), findsOneWidget);
+    expect(find.text('WHICH SIDE FACES YOU'), findsOneWidget);
   });
 }

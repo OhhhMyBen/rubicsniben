@@ -34,8 +34,11 @@ class CubePattern {
   final String subtitle;
   final PatternStep step;
   final bool isFrontView;
+  final bool is3dF2l;
   final bool isFix;
   final String? pllGroup;
+  final String? f2lGroup;
+  final String? altAlgorithm;
 
   /// 9 stickers in row-major order (top-left to bottom-right).
   /// For top-down view: top face. For front view: front face.
@@ -54,6 +57,9 @@ class CubePattern {
   /// 3 stickers along the right edge (unused on front view).
   final List<Color> rightStrip;
 
+  /// 9 stickers for the Right face in 3D F2L isometric view.
+  final List<Color> rightGrid;
+
   final List<String> moves;
   final String holdTip;
   final String topLabel;
@@ -71,13 +77,17 @@ class CubePattern {
     required this.subtitle,
     required this.step,
     this.isFrontView = false,
+    this.is3dF2l = false,
     this.isFix = false,
     this.pllGroup,
+    this.f2lGroup,
+    this.altAlgorithm,
     required this.topGrid,
     required this.topStrip,
     this.bottomStrip = const [],
     this.leftStrip = const [],
     this.rightStrip = const [],
+    this.rightGrid = const [],
     required this.moves,
     required this.holdTip,
     required this.topLabel,

@@ -78,6 +78,16 @@ class NotationData {
       plainEnglish: 'Turn the BOTTOM layer twice (180°)',
     ),
     MoveExplanation(
+      move: 'd',
+      shortTitle: 'Bottom 2 layers RIGHT',
+      plainEnglish: 'Turn the BOTTOM 2 layers RIGHT together',
+    ),
+    MoveExplanation(
+      move: "d'",
+      shortTitle: 'Bottom 2 layers LEFT',
+      plainEnglish: 'Turn the BOTTOM 2 layers LEFT together',
+    ),
+    MoveExplanation(
       move: 'r',
       shortTitle: 'Right 2 layers UP',
       plainEnglish: 'Turn the RIGHT + MIDDLE layers UP together',

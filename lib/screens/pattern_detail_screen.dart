@@ -4,6 +4,7 @@ import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../models/move_explanation.dart';
 import '../theme/app_theme.dart';
+import '../widgets/f2l_cube_3d.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/move_chip.dart';
 import '../widgets/notation_sheet.dart';
@@ -101,19 +102,25 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
         final displayHoldTip =
             widget.settings.adaptColorText(widget.pattern.holdTip);
 
-        final patternWidget = widget.pattern.isFrontView
-            ? FrontFacePatternWidget(
+        final patternWidget = widget.pattern.is3dF2l
+            ? F2lCube3dWidget(
                 pattern: widget.pattern,
                 settings: widget.settings,
                 size: 140,
-                showHint: widget.settings.showBeginnerHints,
               )
-            : TopLayerPatternWidget(
-                pattern: widget.pattern,
-                settings: widget.settings,
-                size: 140,
-                showSwapHint: widget.settings.showBeginnerHints,
-              );
+            : widget.pattern.isFrontView
+                ? FrontFacePatternWidget(
+                    pattern: widget.pattern,
+                    settings: widget.settings,
+                    size: 140,
+                    showHint: widget.settings.showBeginnerHints,
+                  )
+                : TopLayerPatternWidget(
+                    pattern: widget.pattern,
+                    settings: widget.settings,
+                    size: 140,
+                    showSwapHint: widget.settings.showBeginnerHints,
+                  );
 
         final orientationWidget = OrientationMiniCubeWidget(
           pattern: widget.pattern,
@@ -313,6 +320,17 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                         );
                       }),
                     ),
+                    if (widget.pattern.altAlgorithm != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'Alt: ${widget.pattern.altAlgorithm}',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12,
+                          color: textSecondary,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

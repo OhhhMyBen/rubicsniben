@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import '../data/f2l_data.dart';
 import '../data/patterns_data.dart';
 import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
 import '../theme/app_theme.dart';
+import '../widgets/f2l_cube_3d.dart';
 import '../widgets/front_face_pattern.dart';
 import '../widgets/notation_sheet.dart';
 import '../widgets/settings_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
 import 'dictionary_screen.dart';
+import 'f2l_list_screen.dart';
 import 'pattern_list_screen.dart';
 import 'timer_screen.dart';
 
@@ -205,6 +208,115 @@ class HomeScreen extends StatelessWidget {
                   title: 'Step 2: 2nd Layer',
                   subtitle:
                       'Keep $baseLabel on the bottom. Send top edges to the left or right slot.',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Material(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => F2lListScreen(settings: settings),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: AppTheme.accent.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        F2lCube3dWidget(
+                          pattern: F2lData.allCases[0],
+                          settings: settings,
+                          size: 72,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.accent,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      'F2L • 3D',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.elevatedOf(context),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(color: border),
+                                      ),
+                                      child: Text(
+                                        '41 CubeSkills Cases',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'F2L — First Two Layers (3D)',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Solve corner + edge pairs together with 3D isometric views.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
