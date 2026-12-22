@@ -29,7 +29,7 @@ class _RubicsNiBenAppState extends State<RubicsNiBenApp> {
       listenable: _settings,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Rubics ni Ben',
+          title: '本',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme(),
           darkTheme: AppTheme.darkTheme(),

@@ -58,12 +58,14 @@ class AppSettings extends ChangeNotifier {
   bool _showBeginnerHints = true;
   bool _hapticsEnabled = true;
   bool _use3dView = true;
+  double _turnSpeed = 1.0;
 
   ThemeMode get themeMode => _themeMode;
   CubeBaseColor get baseColor => _baseColor;
   bool get showBeginnerHints => _showBeginnerHints;
   bool get hapticsEnabled => _hapticsEnabled;
   bool get use3dView => _use3dView;
+  double get turnSpeed => _turnSpeed;
 
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
@@ -96,6 +98,12 @@ class AppSettings extends ChangeNotifier {
   void setUse3dView(bool value) {
     if (_use3dView == value) return;
     _use3dView = value;
+    notifyListeners();
+  }
+
+  void setTurnSpeed(double value) {
+    if (_turnSpeed == value) return;
+    _turnSpeed = value;
     notifyListeners();
   }
 

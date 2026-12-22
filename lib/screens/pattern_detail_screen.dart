@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
+import '../models/cube_simulator.dart';
 import '../models/move_explanation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/f2l_cube_3d.dart';
@@ -27,8 +29,39 @@ class PatternDetailScreen extends StatefulWidget {
   State<PatternDetailScreen> createState() => _PatternDetailScreenState();
 }
 
-class _PatternDetailScreenState extends State<PatternDetailScreen> {
+class _PatternDetailScreenState extends State<PatternDetailScreen>
+    with SingleTickerProviderStateMixin {
   int _currentMoveIndex = 0;
+  late CubeSimulator _simulator;
+  late AnimationController _turnController;
+  Timer? _betweenMovesTimer;
+  bool _isPlaying = false;
+  String? _activeTurnMove;
+  bool _appliedMidpointMove = false;
+
+  static const List<double> _speedOptions = [0.5, 1.0, 1.5, 2.0];
+
+  @override
+  void initState() {
+    super.initState();
+    _simulator = CubeSimulator.fromPattern(widget.pattern);
+    _turnController = AnimationController(
+      vsync: this,
+      duration: _durationForSpeed(widget.settings.turnSpeed),
+    );
+  }
+
+  @override
+  void dispose() {
+    _betweenMovesTimer?.cancel();
+    _turnController.dispose();
+    super.dispose();
+  }
+
+  Duration _durationForSpeed(double speed) {
+    final ms = (640 / speed).round().clamp(200, 1500);
+    return Duration(milliseconds: ms);
+  }
 
   void _triggerHaptic() {
     if (widget.settings.hapticsEnabled) {
@@ -36,26 +69,135 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
     }
   }
 
+  void _rebuildSimulatorUpTo(int moveCount) {
+    _simulator = CubeSimulator.fromPattern(widget.pattern);
+    if (moveCount > 0) {
+      _simulator.applyMoves(widget.pattern.moves.sublist(0, moveCount));
+    }
+  }
+
+  void _stopPlayback() {
+    _betweenMovesTimer?.cancel();
+    _turnController.stop();
+    if (mounted) {
+      setState(() {
+        _isPlaying = false;
+        _activeTurnMove = null;
+      });
+    }
+  }
+
+  void _togglePlay() {
+    if (_isPlaying) {
+      _stopPlayback();
+      return;
+    }
+
+    _triggerHaptic();
+    if (_currentMoveIndex >= widget.pattern.moves.length - 1 &&
+        _activeTurnMove == null) {
+      // Restart from move 0 if already at the end
+      _rebuildSimulatorUpTo(0);
+      _currentMoveIndex = 0;
+    } else {
+      _rebuildSimulatorUpTo(_currentMoveIndex);
+    }
+
+    setState(() {
+      _isPlaying = true;
+    });
+    _animateCurrentMove();
+  }
+
+  Future<void> _animateCurrentMove() async {
+    if (!mounted || !_isPlaying) return;
+    final moves = widget.pattern.moves;
+    if (_currentMoveIndex >= moves.length) {
+      _stopPlayback();
+      return;
+    }
+
+    final move = moves[_currentMoveIndex];
+    _turnController.duration = _durationForSpeed(widget.settings.turnSpeed);
+    _appliedMidpointMove = false;
+
+    void onTick() {
+      if (!mounted || !_isPlaying) return;
+      if (!_appliedMidpointMove && _turnController.value >= 0.5) {
+        _appliedMidpointMove = true;
+        _simulator.applyMove(move);
+      }
+    }
+
+    _turnController.addListener(onTick);
+    setState(() {
+      _activeTurnMove = move;
+    });
+
+    try {
+      await _turnController.forward(from: 0.0);
+    } finally {
+      _turnController.removeListener(onTick);
+    }
+    if (!mounted || !_isPlaying) return;
+
+    if (!_appliedMidpointMove) {
+      _simulator.applyMove(move);
+    }
+    _triggerHaptic();
+    setState(() {
+      _activeTurnMove = null;
+      if (_currentMoveIndex < moves.length - 1) {
+        _currentMoveIndex++;
+      } else {
+        _isPlaying = false;
+      }
+    });
+
+    if (_isPlaying) {
+      final pauseMs = (70 / widget.settings.turnSpeed).round().clamp(30, 180);
+      _betweenMovesTimer?.cancel();
+      _betweenMovesTimer = Timer(Duration(milliseconds: pauseMs), () {
+        if (mounted && _isPlaying) {
+          _animateCurrentMove();
+        }
+      });
+    }
+  }
+
   void _nextMove() {
+    _stopPlayback();
     if (_currentMoveIndex < widget.pattern.moves.length - 1) {
       _triggerHaptic();
-      setState(() => _currentMoveIndex++);
+      setState(() {
+        _currentMoveIndex++;
+        _rebuildSimulatorUpTo(_currentMoveIndex);
+      });
     }
   }
 
   void _previousMove() {
+    _stopPlayback();
     if (_currentMoveIndex > 0) {
       _triggerHaptic();
-      setState(() => _currentMoveIndex--);
+      setState(() {
+        _currentMoveIndex--;
+        _rebuildSimulatorUpTo(_currentMoveIndex);
+      });
     }
   }
 
   void _resetMoves() {
+    _stopPlayback();
     _triggerHaptic();
-    setState(() => _currentMoveIndex = 0);
+    setState(() {
+      _currentMoveIndex = 0;
+      _rebuildSimulatorUpTo(0);
+    });
   }
 
   Future<void> _openExpandedFocus() async {
+    _stopPlayback();
     final updatedIndex = await Navigator.of(context).push<int>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -67,7 +209,10 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
       ),
     );
     if (updatedIndex != null && mounted) {
-      setState(() => _currentMoveIndex = updatedIndex);
+      setState(() {
+        _currentMoveIndex = updatedIndex;
+        _rebuildSimulatorUpTo(_currentMoveIndex);
+      });
     }
   }
 
@@ -102,12 +247,22 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
         final displayHoldTip =
             widget.settings.adaptColorText(widget.pattern.holdTip);
 
-        final patternWidget = (widget.pattern.is3dF2l || widget.settings.use3dView)
-            ? Cube3dWidget(
-                pattern: widget.pattern,
-                settings: widget.settings,
-                size: 140,
-                showSwapHint: widget.settings.showBeginnerHints,
+        final useSim = _isPlaying || _currentMoveIndex > 0;
+        final patternWidget = (widget.pattern.is3dF2l ||
+                widget.settings.use3dView)
+            ? AnimatedBuilder(
+                animation: _turnController,
+                builder: (context, _) {
+                  return Cube3dWidget(
+                    pattern: widget.pattern,
+                    settings: widget.settings,
+                    simulator: useSim ? _simulator : null,
+                    activeTurnMove: _activeTurnMove,
+                    turnProgress: _turnController.value,
+                    size: 140,
+                    showSwapHint: widget.settings.showBeginnerHints,
+                  );
+                },
               )
             : widget.pattern.isFrontView
                 ? FrontFacePatternWidget(
@@ -315,8 +470,12 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                           isActive: i == _currentMoveIndex,
                           isCompleted: i < _currentMoveIndex,
                           onTap: () {
+                            _stopPlayback();
                             _triggerHaptic();
-                            setState(() => _currentMoveIndex = i);
+                            setState(() {
+                              _currentMoveIndex = i;
+                              _rebuildSimulatorUpTo(i);
+                            });
                           },
                         );
                       }),
@@ -337,7 +496,7 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Current Move Card + Expand Focus Button + Controls
+              // Current Move Card + Play/Speed + Expand Focus Button + Controls
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -415,18 +574,100 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
+
+                    // Turn Speed Selector
                     Row(
                       children: [
-                        OutlinedButton.icon(
+                        Text(
+                          'Speed:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: _speedOptions.map((speed) {
+                                final selected =
+                                    widget.settings.turnSpeed == speed;
+                                final label = speed == 1.0
+                                    ? '1x'
+                                    : speed == 2.0
+                                        ? '2x'
+                                        : '${speed}x';
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 6),
+                                  child: ChoiceChip(
+                                    label: Text(label),
+                                    selected: selected,
+                                    onSelected: (_) =>
+                                        widget.settings.setTurnSpeed(speed),
+                                    selectedColor:
+                                        AppTheme.accent.withValues(alpha: 0.2),
+                                    backgroundColor: AppTheme.bgOf(context),
+                                    side: BorderSide(
+                                      color:
+                                          selected ? AppTheme.accent : border,
+                                    ),
+                                    labelStyle: TextStyle(
+                                      fontFamily: 'monospace',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: selected
+                                          ? AppTheme.accent
+                                          : textSecondary,
+                                    ),
+                                    showCheckmark: false,
+                                    visualDensity: VisualDensity.compact,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Play / Pause + Prev / Reset / Next controls
+                    Row(
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: _togglePlay,
+                          icon: Icon(
+                            _isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 20,
+                          ),
+                          label: Text(_isPlaying ? 'Pause' : 'Play'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _isPlaying
+                                ? AppTheme.warningAmber
+                                : AppTheme.accent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
                           onPressed: isFirst ? null : _previousMove,
-                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                          label: const Text('Prev'),
+                          child: const Icon(Icons.arrow_back_rounded, size: 18),
                         ),
                         const SizedBox(width: 8),
                         OutlinedButton(
                           onPressed: _resetMoves,
-                          child: const Icon(Icons.refresh_rounded, size: 20),
+                          child: const Icon(Icons.refresh_rounded, size: 18),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -438,7 +679,7 @@ class _PatternDetailScreenState extends State<PatternDetailScreen> {
                                   : Icons.arrow_forward_rounded,
                               size: 18,
                             ),
-                            label: Text(isLast ? 'Done!' : 'Next Move'),
+                            label: Text(isLast ? 'Done!' : 'Next'),
                           ),
                         ),
                       ],

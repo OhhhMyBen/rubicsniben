@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 
@@ -17,16 +18,18 @@ class TimerScreen extends StatefulWidget {
   State<TimerScreen> createState() => _TimerScreenState();
 }
 
-class _TimerScreenState extends State<TimerScreen> {
+class _TimerScreenState extends State<TimerScreen>
+    with SingleTickerProviderStateMixin {
   final Stopwatch _stopwatch = Stopwatch();
+  final ValueNotifier<Duration> _elapsedNotifier = ValueNotifier(Duration.zero);
   final List<Duration> _solves = [];
 
+  late final Ticker _ticker;
   Timer? _holdTimer;
-  Timer? _tickTimer;
   _TimerPhase _phase = _TimerPhase.idle;
-  Duration _currentElapsed = Duration.zero;
   bool _hideWhileRunning = false;
-  bool _ignoreNextPointerUp = false;
+  int? _holdingPointerId;
+  int? _stoppingPointerId;
 
   @override
   void initState() {
@@ -35,33 +38,45 @@ class _TimerScreenState extends State<TimerScreen> {
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
+    _ticker = createTicker((_) {
+      if (_stopwatch.isRunning) {
+        _elapsedNotifier.value = _stopwatch.elapsed;
+      }
+    });
   }
 
   @override
   void dispose() {
     _holdTimer?.cancel();
-    _tickTimer?.cancel();
+    _ticker.dispose();
     _stopwatch.stop();
+    _elapsedNotifier.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
-  void _onPointerDown(PointerDownEvent event) {
+  void _onGlobalPointerDown(PointerDownEvent event) {
     if (_phase == _TimerPhase.running) {
+      _stoppingPointerId = event.pointer;
       _stopTimer();
-      _ignoreNextPointerUp = true;
-      return;
     }
+  }
 
-    if (_phase != _TimerPhase.idle) return;
+  void _onPadPointerDown(PointerDownEvent event) {
+    if (_phase != _TimerPhase.idle || _stoppingPointerId != null) return;
 
+    _holdingPointerId = event.pointer;
     setState(() {
       _phase = _TimerPhase.holdingNotReady;
     });
 
     _holdTimer?.cancel();
     _holdTimer = Timer(const Duration(milliseconds: 300), () {
-      if (!mounted || _phase != _TimerPhase.holdingNotReady) return;
+      if (!mounted ||
+          _phase != _TimerPhase.holdingNotReady ||
+          _holdingPointerId != event.pointer) {
+        return;
+      }
       HapticFeedback.mediumImpact();
       setState(() {
         _phase = _TimerPhase.holdingReady;
@@ -69,12 +84,14 @@ class _TimerScreenState extends State<TimerScreen> {
     });
   }
 
-  void _onPointerUp(PointerUpEvent event) {
-    if (_ignoreNextPointerUp) {
-      _ignoreNextPointerUp = false;
+  void _onGlobalPointerUp(PointerUpEvent event) {
+    if (event.pointer == _stoppingPointerId) {
+      _stoppingPointerId = null;
       return;
     }
 
+    if (event.pointer != _holdingPointerId) return;
+    _holdingPointerId = null;
     _holdTimer?.cancel();
 
     if (_phase == _TimerPhase.holdingReady) {
@@ -86,8 +103,15 @@ class _TimerScreenState extends State<TimerScreen> {
     }
   }
 
-  void _onPointerCancel(PointerCancelEvent event) {
+  void _onGlobalPointerCancel(PointerCancelEvent event) {
+    if (event.pointer == _stoppingPointerId) {
+      _stoppingPointerId = null;
+      return;
+    }
+    if (event.pointer != _holdingPointerId) return;
+    _holdingPointerId = null;
     _holdTimer?.cancel();
+
     if (_phase == _TimerPhase.holdingNotReady ||
         _phase == _TimerPhase.holdingReady) {
       setState(() {
@@ -99,27 +123,22 @@ class _TimerScreenState extends State<TimerScreen> {
   void _startTimer() {
     _stopwatch.reset();
     _stopwatch.start();
+    _elapsedNotifier.value = Duration.zero;
+    if (!_ticker.isActive) {
+      _ticker.start();
+    }
     setState(() {
-      _currentElapsed = Duration.zero;
       _phase = _TimerPhase.running;
-    });
-
-    _tickTimer?.cancel();
-    _tickTimer = Timer.periodic(const Duration(milliseconds: 25), (_) {
-      if (!mounted || !_stopwatch.isRunning) return;
-      setState(() {
-        _currentElapsed = _stopwatch.elapsed;
-      });
     });
   }
 
   void _stopTimer() {
-    _tickTimer?.cancel();
+    _ticker.stop();
     _stopwatch.stop();
     final recorded = _stopwatch.elapsed;
+    _elapsedNotifier.value = recorded;
     HapticFeedback.lightImpact();
     setState(() {
-      _currentElapsed = recorded;
       _phase = _TimerPhase.idle;
       _solves.insert(0, recorded);
     });
@@ -132,9 +151,9 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   void _clearSolves() {
+    _elapsedNotifier.value = Duration.zero;
     setState(() {
       _solves.clear();
-      _currentElapsed = Duration.zero;
     });
   }
 
@@ -162,7 +181,6 @@ class _TimerScreenState extends State<TimerScreen> {
   Duration? _trimmedAverage(int count) {
     if (_solves.length < count) return null;
     final recent = _solves.take(count).toList()..sort();
-    // Standard WCA Ao5 / Ao12 drops 1 fastest and 1 slowest
     final trimmed = recent.sublist(1, recent.length - 1);
     final totalMs = trimmed.fold<int>(0, (sum, d) => sum + d.inMilliseconds);
     return Duration(milliseconds: (totalMs / trimmed.length).round());
@@ -203,9 +221,8 @@ class _TimerScreenState extends State<TimerScreen> {
     final bg = AppTheme.bgOf(context);
 
     final isRunning = _phase == _TimerPhase.running;
-    final displayTime = (isRunning && _hideWhileRunning)
-        ? 'Solving...'
-        : _formatDuration(_currentElapsed);
+    final panelWidth =
+        (MediaQuery.sizeOf(context).width * 0.34).clamp(190.0, 260.0);
 
     final best = _bestSolve;
     final mean = _meanSolve;
@@ -214,17 +231,17 @@ class _TimerScreenState extends State<TimerScreen> {
 
     return Listener(
       behavior: HitTestBehavior.opaque,
-      onPointerDown: isRunning ? _onPointerDown : null,
+      onPointerDown: _onGlobalPointerDown,
+      onPointerUp: _onGlobalPointerUp,
+      onPointerCancel: _onGlobalPointerCancel,
       child: Scaffold(
         body: SafeArea(
           child: Row(
             children: [
               // Left / Main Timer Touch Zone
               Expanded(
-                flex: 3,
                 child: Column(
                   children: [
-                    // Top bar (hidden/disabled during run so taps anywhere stop)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                       child: Row(
@@ -290,11 +307,11 @@ class _TimerScreenState extends State<TimerScreen> {
                     Expanded(
                       child: Listener(
                         behavior: HitTestBehavior.opaque,
-                        onPointerDown: isRunning ? null : _onPointerDown,
-                        onPointerUp: _onPointerUp,
-                        onPointerCancel: _onPointerCancel,
-                        child: Container(
+                        onPointerDown: _onPadPointerDown,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 120),
                           margin: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
                             color: cardColor,
                             borderRadius: BorderRadius.circular(24),
@@ -313,22 +330,36 @@ class _TimerScreenState extends State<TimerScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  displayTime,
-                                  style: TextStyle(
-                                    fontFamily: (isRunning && _hideWhileRunning)
-                                        ? null
-                                        : 'monospace',
-                                    fontSize: (isRunning && _hideWhileRunning)
-                                        ? 42
-                                        : 68,
-                                    fontWeight: FontWeight.w800,
-                                    color: _timerTextColor(context),
-                                  ),
+                                ValueListenableBuilder<Duration>(
+                                  valueListenable: _elapsedNotifier,
+                                  builder: (context, elapsed, _) {
+                                    final hideText =
+                                        isRunning && _hideWhileRunning;
+                                    final displayTime = hideText
+                                        ? 'Solving...'
+                                        : _formatDuration(elapsed);
+                                    return FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        displayTime,
+                                        style: TextStyle(
+                                          fontFamily:
+                                              hideText ? null : 'monospace',
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                          fontSize: hideText ? 42 : 68,
+                                          fontWeight: FontWeight.w800,
+                                          color: _timerTextColor(context),
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
                                   _statusHint,
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -347,7 +378,7 @@ class _TimerScreenState extends State<TimerScreen> {
 
               // Right Panel: Stats + Solve Log
               Container(
-                width: 260,
+                width: panelWidth,
                 margin: const EdgeInsets.fromLTRB(0, 12, 12, 12),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -392,7 +423,6 @@ class _TimerScreenState extends State<TimerScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    // Stats 2x2 grid
                     Row(
                       children: [
                         _StatBox(
@@ -456,7 +486,8 @@ class _TimerScreenState extends State<TimerScreen> {
                                   const SizedBox(height: 6),
                               itemBuilder: (context, index) {
                                 final solveNumber = _solves.length - index;
-                                final timeText = _formatDuration(_solves[index]);
+                                final timeText =
+                                    _formatDuration(_solves[index]);
                                 return Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,
@@ -483,6 +514,9 @@ class _TimerScreenState extends State<TimerScreen> {
                                           timeText,
                                           style: TextStyle(
                                             fontFamily: 'monospace',
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
                                             color: textPrimary,
@@ -558,6 +592,7 @@ class _StatBox extends StatelessWidget {
               value,
               style: TextStyle(
                 fontFamily: 'monospace',
+                fontFeatures: const [FontFeature.tabularFigures()],
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: textPrimary,

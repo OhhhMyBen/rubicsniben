@@ -5,6 +5,7 @@ import 'package:rubicsniben/data/f2l_data.dart';
 import 'package:rubicsniben/data/patterns_data.dart';
 import 'package:rubicsniben/main.dart';
 import 'package:rubicsniben/models/cube_pattern.dart';
+import 'package:rubicsniben/models/cube_simulator.dart';
 
 void main() {
   test('PatternsData includes all 10 Step 3 OLLs and 21 PLLs with swap arrows', () {
@@ -29,7 +30,7 @@ void main() {
       await tester.pumpWidget(const RubicsNiBenApp());
 
       // Splash screen
-      expect(find.text('Rubics ni Ben'), findsOneWidget);
+      expect(find.text('本'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
@@ -61,6 +62,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.byIcon(Icons.open_in_full_rounded),
         200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.ensureVisible(find.byIcon(Icons.open_in_full_rounded));
       await tester.pumpAndSettle();
@@ -135,6 +137,18 @@ void main() {
 
     expect(find.text('Solves (1)'), findsOneWidget);
     expect(find.text('#1'), findsOneWidget);
+
+    // Start a 2nd solve (verifies pointer tracking didn't get stuck after outside tap)
+    final g2 = await tester.startGesture(padCenter);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Ready! Release to start'), findsOneWidget);
+    await g2.up();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(const Offset(50, 50));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Solves (2)'), findsOneWidget);
+    expect(find.text('#2'), findsOneWidget);
   });
 
   testWidgets('F2L 3D section opens 41 CubeSkills cases and detail view', (
@@ -163,5 +177,65 @@ void main() {
 
     expect(find.text('Moves (1 of 4)'), findsOneWidget);
     expect(find.text('WHICH SIDE FACES YOU'), findsOneWidget);
+
+    // Test Speed selector & Play button turn animation
+    await tester.scrollUntilVisible(
+      find.text('Play'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('2x'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2x'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Play'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Moves (1 of 4)'), findsNothing);
+  });
+
+  test('CubeSimulator 6x Sexy Move returns to starting state', () {
+    final pattern = PatternsData.byStep(PatternStep.thirdLayerPll).first;
+    final sim = CubeSimulator.fromPattern(pattern);
+    final initialU = List<Color>.from(sim.u);
+    final initialF = List<Color>.from(sim.f);
+
+    for (var i = 0; i < 6; i++) {
+      sim.applyMoves(['R', 'U', "R'", "U'"]);
+    }
+
+    expect(sim.u, initialU);
+    expect(sim.f, initialF);
+  });
+
+  testWidgets('Move Dictionary searches M and animates 3D move', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const RubicsNiBenApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Move Dictionary (3D)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Move Dictionary (3D)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move Dictionary (3D)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Move Dictionary (3D)'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Middle slice DOWN');
+    await tester.pumpAndSettle();
+
+    expect(find.text('M'), findsWidgets);
+    expect(find.text('Middle slice DOWN'), findsWidgets);
+
+    await tester.tap(find.text('Animate'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
   });
 }

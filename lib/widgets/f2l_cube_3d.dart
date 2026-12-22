@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
+import '../models/cube_simulator.dart';
 import '../theme/app_theme.dart';
 
 /// Universal isometric 3D Rubik's Cube widget showing Top (U), Front (F), and
@@ -10,6 +11,9 @@ import '../theme/app_theme.dart';
 class Cube3dWidget extends StatelessWidget {
   final CubePattern pattern;
   final AppSettings? settings;
+  final CubeSimulator? simulator;
+  final String? activeTurnMove;
+  final double turnProgress;
   final double size;
   final bool showSwapHint;
 
@@ -17,6 +21,9 @@ class Cube3dWidget extends StatelessWidget {
     super.key,
     required this.pattern,
     this.settings,
+    this.simulator,
+    this.activeTurnMove,
+    this.turnProgress = 0.0,
     this.size = 116,
     this.showSwapHint = false,
   });
@@ -29,6 +36,10 @@ class Cube3dWidget extends StatelessWidget {
   }
 
   ({List<Color> u, List<Color> f, List<Color> r}) _extractFaces() {
+    if (simulator != null) {
+      return (u: simulator!.u, f: simulator!.f, r: simulator!.r);
+    }
+
     const uUn = AppTheme.stickerUnsolved;
     const gr = AppTheme.stickerGreen;
     const r = AppTheme.stickerRed;
@@ -175,55 +186,79 @@ class Cube3dWidget extends StatelessWidget {
       ..setEntry(1, 3, cy + faceSize * b);
 
     final faces = _extractFaces();
-    final arrows = _buildArrows(faceSize);
+    final arrows = (simulator == null) ? _buildArrows(faceSize) : const <_Rendered3dArrow>[];
     final textPrimary = AppTheme.textPrimaryOf(context);
     final hintColor = pattern.isFix ? AppTheme.warningAmber : AppTheme.accent;
+
+    final isAnimating =
+        activeTurnMove != null && turnProgress > 0.0 && turnProgress < 1.0;
+    final eased = isAnimating
+        ? Curves.easeInOutCubic.transform(turnProgress)
+        : 0.0;
+    final pulse = isAnimating ? math.sin(eased * math.pi) : 0.0;
+    final turnMatrix = isAnimating
+        ? _smoothTurnMatrix(activeTurnMove!, eased)
+        : Matrix4.identity();
+    final activeMask = isAnimating ? _highlightMask(activeTurnMove!) : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: math.max(totalW, size * 0.85),
-          height: totalH,
-          child: Center(
+        Transform(
+          alignment: Alignment.center,
+          transform: turnMatrix,
+          child: Transform.scale(
+            scale: 1.0 + (pulse * 0.06),
             child: SizedBox(
-              width: totalW,
+              width: math.max(totalW, size * 0.85),
               height: totalH,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Transform(
-                    transform: topMatrix,
-                    alignment: Alignment.topLeft,
-                    child: _IsometricFaceGrid(
-                      size: faceSize,
-                      colors: faces.u
-                          .map((c) => _resolveColor(context, c))
-                          .toList(),
-                      arrows: arrows,
-                    ),
+              child: Center(
+                child: SizedBox(
+                  width: totalW,
+                  height: totalH,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Transform(
+                        transform: topMatrix,
+                        alignment: Alignment.topLeft,
+                        child: _IsometricFaceGrid(
+                          size: faceSize,
+                          colors: faces.u
+                              .map((c) => _resolveColor(context, c))
+                              .toList(),
+                          arrows: arrows,
+                          highlightIndices: activeMask?.u ?? const {},
+                          highlightStrength: pulse,
+                        ),
+                      ),
+                      Transform(
+                        transform: frontMatrix,
+                        alignment: Alignment.topLeft,
+                        child: _IsometricFaceGrid(
+                          size: faceSize,
+                          colors: faces.f
+                              .map((c) => _resolveColor(context, c))
+                              .toList(),
+                          highlightIndices: activeMask?.f ?? const {},
+                          highlightStrength: pulse,
+                        ),
+                      ),
+                      Transform(
+                        transform: rightMatrix,
+                        alignment: Alignment.topLeft,
+                        child: _IsometricFaceGrid(
+                          size: faceSize,
+                          colors: faces.r
+                              .map((c) => _resolveColor(context, c))
+                              .toList(),
+                          highlightIndices: activeMask?.r ?? const {},
+                          highlightStrength: pulse,
+                        ),
+                      ),
+                    ],
                   ),
-                  Transform(
-                    transform: frontMatrix,
-                    alignment: Alignment.topLeft,
-                    child: _IsometricFaceGrid(
-                      size: faceSize,
-                      colors: faces.f
-                          .map((c) => _resolveColor(context, c))
-                          .toList(),
-                    ),
-                  ),
-                  Transform(
-                    transform: rightMatrix,
-                    alignment: Alignment.topLeft,
-                    child: _IsometricFaceGrid(
-                      size: faceSize,
-                      colors: faces.r
-                          .map((c) => _resolveColor(context, c))
-                          .toList(),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -266,6 +301,75 @@ class Cube3dWidget extends StatelessWidget {
       ],
     );
   }
+
+  Matrix4 _smoothTurnMatrix(String move, double eased) {
+    final base = move.isNotEmpty ? move[0] : '';
+    final isPrime = move.contains("'");
+    final isDouble = move.contains('2');
+    final sign = isPrime ? -1.0 : 1.0;
+
+    // Two-phase smooth sweep: 0 -> +peak (0..0.5), then -peak -> 0 (0.5..1.0)
+    // so the midpoint sticker swap feels like a continuous rotation.
+    final sweep = eased < 0.5
+        ? Curves.easeInCubic.transform(eased * 2.0)
+        : -(1.0 - Curves.easeOutCubic.transform((eased - 0.5) * 2.0));
+    final magnitude = (isDouble ? 0.34 : 0.24) * sign * sweep;
+
+    final m = Matrix4.identity()..setEntry(3, 2, 0.0014);
+    switch (base) {
+      case 'R':
+      case 'r':
+      case 'x':
+        m.rotateX(magnitude);
+      case 'L':
+      case 'M':
+        m.rotateX(-magnitude);
+      case 'U':
+      case 'u':
+      case 'y':
+        m.rotateY(-magnitude);
+      case 'D':
+      case 'd':
+        m.rotateY(magnitude);
+      case 'F':
+      case 'z':
+        m.rotateZ(magnitude);
+      case 'B':
+        m.rotateZ(-magnitude);
+      default:
+        m.rotateY(-magnitude * 0.6);
+    }
+    return m;
+  }
+
+  ({Set<int> u, Set<int> f, Set<int> r}) _highlightMask(String move) {
+    final base = move.isNotEmpty ? move[0] : '';
+    const all = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    switch (base) {
+      case 'U':
+        return (u: all, f: {0, 1, 2}, r: {0, 1, 2});
+      case 'u':
+        return (u: all, f: {0, 1, 2, 3, 4, 5}, r: {0, 1, 2, 3, 4, 5});
+      case 'D':
+        return (u: const {}, f: {6, 7, 8}, r: {6, 7, 8});
+      case 'd':
+        return (u: const {}, f: {3, 4, 5, 6, 7, 8}, r: {3, 4, 5, 6, 7, 8});
+      case 'R':
+        return (u: {2, 5, 8}, f: {2, 5, 8}, r: all);
+      case 'r':
+        return (u: {1, 2, 4, 5, 7, 8}, f: {1, 2, 4, 5, 7, 8}, r: all);
+      case 'L':
+        return (u: {0, 3, 6}, f: {0, 3, 6}, r: const {});
+      case 'F':
+        return (u: {6, 7, 8}, f: all, r: {0, 3, 6});
+      case 'B':
+        return (u: {0, 1, 2}, f: const {}, r: {2, 5, 8});
+      case 'M':
+        return (u: {1, 4, 7}, f: {1, 4, 7}, r: const {});
+      default:
+        return (u: all, f: all, r: all);
+    }
+  }
 }
 
 class _Rendered3dArrow {
@@ -290,11 +394,15 @@ class _IsometricFaceGrid extends StatelessWidget {
   final double size;
   final List<Color> colors;
   final List<_Rendered3dArrow> arrows;
+  final Set<int> highlightIndices;
+  final double highlightStrength;
 
   const _IsometricFaceGrid({
     required this.size,
     required this.colors,
     this.arrows = const [],
+    this.highlightIndices = const {},
+    this.highlightStrength = 0.0,
   });
 
   @override
@@ -327,12 +435,22 @@ class _IsometricFaceGrid extends StatelessWidget {
                   final color = idx < colors.length
                       ? colors[idx]
                       : AppTheme.stickerUnsolved;
+                  final isHighlighted =
+                      highlightIndices.contains(idx) && highlightStrength > 0.02;
                   return Container(
                     width: cellSize,
                     height: cellSize,
                     decoration: BoxDecoration(
                       color: color,
                       borderRadius: BorderRadius.circular(radius),
+                      border: isHighlighted
+                          ? Border.all(
+                              color: AppTheme.accent.withValues(
+                                alpha: highlightStrength.clamp(0.0, 1.0),
+                              ),
+                              width: 1.6,
+                            )
+                          : null,
                     ),
                   );
                 }),

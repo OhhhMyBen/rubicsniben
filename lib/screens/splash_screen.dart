@@ -41,69 +41,40 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topColor = widget.settings.baseColor.oppositeColor;
-    final unsolved = AppTheme.unsolvedOf(context);
-    final logoColors = [
-      topColor,
-      topColor,
-      unsolved,
-      topColor,
-      AppTheme.accent,
-      topColor,
-      unsolved,
-      topColor,
-      topColor,
-    ];
-
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: AppTheme.cardOf(context),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(28),
                 border: Border.all(color: AppTheme.borderOf(context)),
               ),
-              child: SizedBox(
-                width: 84,
-                height: 84,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(3, (row) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(3, (col) {
-                        final color = logoColors[row * 3 + col];
-                        return Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        );
-                      }),
-                    );
-                  }),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Image.asset(
+                  'assets/logo.jpeg',
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
                 ),
               ),
             ),
             const SizedBox(height: 20),
             Text(
-              'Rubics ni Ben',
+              '本',
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 34,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.textPrimaryOf(context),
-                letterSpacing: -0.5,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Full 3x3 2D Cube Guide',
+              'Full 3x3 3D Cube Guide',
               style: TextStyle(
                 fontSize: 14,
                 color: AppTheme.textSecondaryOf(context),
