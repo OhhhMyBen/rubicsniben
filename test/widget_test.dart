@@ -69,4 +69,25 @@ void main() {
       expect(find.text('Moves (2 of 7)'), findsOneWidget);
     },
   );
+
+  testWidgets('Cubing Dictionary opens, filters, and searches terms', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const RubicsNiBenApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu_book_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cubing Dictionary'), findsOneWidget);
+    expect(find.text('CFOP'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Permutation');
+    await tester.pumpAndSettle();
+
+    expect(find.text('PLL'), findsOneWidget);
+    expect(find.text('Permutation of the Last Layer'), findsOneWidget);
+    expect(find.text('CFOP'), findsNothing);
+  });
 }

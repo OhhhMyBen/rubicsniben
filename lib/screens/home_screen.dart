@@ -7,6 +7,7 @@ import '../widgets/front_face_pattern.dart';
 import '../widgets/notation_sheet.dart';
 import '../widgets/settings_sheet.dart';
 import '../widgets/top_layer_pattern.dart';
+import 'dictionary_screen.dart';
 import 'pattern_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -68,6 +69,17 @@ class HomeScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
+              ),
+              IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const DictionaryScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.menu_book_rounded),
+                tooltip: 'Cubing Dictionary',
               ),
               IconButton(
                 onPressed: () => SettingsSheet.show(context, settings),
@@ -215,6 +227,76 @@ class HomeScreen extends StatelessWidget {
                   title: 'Step 4: Finish Sides',
                   subtitle:
                       'Match the side-color pattern to complete the cube.',
+                ),
+              ),
+              const SizedBox(height: 18),
+              Material(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(18),
+                child: InkWell(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DictionaryScreen(),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: border),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: AppTheme.accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppTheme.accent.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.menu_book_rounded,
+                            color: AppTheme.accent,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Cubing Dictionary',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Learn what OLL, PLL, CFOP, F2L, AUF, Headlights & more mean.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
