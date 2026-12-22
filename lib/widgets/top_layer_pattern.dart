@@ -185,6 +185,14 @@ class TopLayerPatternWidget extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF0F1117),
                                       borderRadius: BorderRadius.circular(99),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.45),
+                                          blurRadius: 2,
+                                          spreadRadius: 0.5,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   Align(
@@ -193,6 +201,13 @@ class TopLayerPatternWidget extends StatelessWidget {
                                       Icons.play_arrow_rounded,
                                       size: a.headSize,
                                       color: const Color(0xFF0F1117),
+                                      shadows: [
+                                        Shadow(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.5),
+                                          blurRadius: 2,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   if (a.isBidirectional)
@@ -204,6 +219,13 @@ class TopLayerPatternWidget extends StatelessWidget {
                                           Icons.play_arrow_rounded,
                                           size: a.headSize,
                                           color: const Color(0xFF0F1117),
+                                          shadows: [
+                                            Shadow(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.5),
+                                              blurRadius: 2,
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),

@@ -6,7 +6,13 @@ import 'package:rubicsniben/main.dart';
 import 'package:rubicsniben/models/cube_pattern.dart';
 
 void main() {
-  test('PatternsData includes all 21 PLLs with swap arrows', () {
+  test('PatternsData includes all 10 Step 3 OLLs and 21 PLLs with swap arrows', () {
+    final olls = PatternsData.byStep(PatternStep.thirdLayerOll);
+    expect(olls.length, 10);
+    for (final oll in olls) {
+      expect(oll.swapArrows.isNotEmpty, isTrue, reason: '${oll.name} arrows');
+    }
+
     final plls = PatternsData.byStep(PatternStep.thirdLayerPll);
     expect(plls.length, 21);
     for (final pll in plls) {
@@ -89,5 +95,42 @@ void main() {
     expect(find.text('PLL'), findsOneWidget);
     expect(find.text('Permutation of the Last Layer'), findsOneWidget);
     expect(find.text('CFOP'), findsNothing);
+  });
+
+  testWidgets('Cube Timer supports hold-release start, tap stop, hide time & log', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const RubicsNiBenApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.timer_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cube Timer'), findsOneWidget);
+    expect(find.text('Solves (0)'), findsOneWidget);
+
+    // Enable Hide Time
+    await tester.tap(find.text('Hide Time'));
+    await tester.pumpAndSettle();
+    expect(find.text('Time Hidden'), findsOneWidget);
+
+    // Long press >= 300ms and release to start
+    final padCenter = tester.getCenter(find.text('Long press & release to start'));
+    final gesture = await tester.startGesture(padCenter);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Ready! Release to start'), findsOneWidget);
+
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Solving...'), findsOneWidget);
+    expect(find.text('Tap anywhere on screen to stop'), findsOneWidget);
+
+    // Tap anywhere on screen to stop and log
+    await tester.tapAt(const Offset(50, 50));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Solves (1)'), findsOneWidget);
+    expect(find.text('#1'), findsOneWidget);
   });
 }

@@ -270,6 +270,13 @@ class PatternsData {
       orientationTip: 'Any front face works for Dot',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Flips all 4 edges up to form the yellow cross',
+      swapArrows: const [
+        SwapArrow(1, 4),
+        SwapArrow(3, 4),
+        SwapArrow(5, 4),
+        SwapArrow(7, 4),
+      ],
     ),
     CubePattern(
       id: 'cross_l_shape',
@@ -288,6 +295,11 @@ class PatternsData {
       orientationTip: 'Yellow L-Shape at Back-Left (9 o’clock)',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Flips the Front & Right edges up to complete the cross',
+      swapArrows: const [
+        SwapArrow(7, 4),
+        SwapArrow(5, 4),
+      ],
     ),
     CubePattern(
       id: 'cross_line',
@@ -306,6 +318,11 @@ class PatternsData {
       orientationTip: 'Line Runs Left ↔ Right',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Flips the Back & Front edges up to complete the cross',
+      swapArrows: const [
+        SwapArrow(1, 4),
+        SwapArrow(7, 4),
+      ],
     ),
     CubePattern(
       id: 'oll_sune',
@@ -324,6 +341,12 @@ class PatternsData {
       orientationTip: 'Fish Head Pointing Front-Left',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists & cycles the 3 unsolved corners to all-yellow',
+      swapArrows: const [
+        SwapArrow(0, 2),
+        SwapArrow(2, 8),
+        SwapArrow(8, 0),
+      ],
     ),
     CubePattern(
       id: 'oll_antisune',
@@ -342,6 +365,12 @@ class PatternsData {
       orientationTip: 'Fish Head Pointing Back-Right',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists & cycles the 3 unsolved corners to all-yellow',
+      swapArrows: const [
+        SwapArrow(0, 6),
+        SwapArrow(6, 8),
+        SwapArrow(8, 0),
+      ],
     ),
     CubePattern(
       id: 'oll_h',
@@ -360,6 +389,13 @@ class PatternsData {
       orientationTip: 'Headlights Facing Front & Back',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists all 4 corners up to yellow',
+      swapArrows: const [
+        SwapArrow(0, 2),
+        SwapArrow(2, 0),
+        SwapArrow(6, 8),
+        SwapArrow(8, 6),
+      ],
     ),
     CubePattern(
       id: 'oll_pi',
@@ -378,6 +414,13 @@ class PatternsData {
       orientationTip: 'Headlights on Left Side',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists all 4 corners up to yellow',
+      swapArrows: const [
+        SwapArrow(0, 6),
+        SwapArrow(6, 0),
+        SwapArrow(2, 8),
+        SwapArrow(8, 2),
+      ],
     ),
     CubePattern(
       id: 'oll_u',
@@ -396,6 +439,11 @@ class PatternsData {
       orientationTip: 'Headlights Facing You',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists the 2 front corners up to yellow',
+      swapArrows: const [
+        SwapArrow(6, 8),
+        SwapArrow(8, 6),
+      ],
     ),
     CubePattern(
       id: 'oll_t',
@@ -414,6 +462,11 @@ class PatternsData {
       orientationTip: 'Solved Corners on Right',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists the 2 left corners up to yellow',
+      swapArrows: const [
+        SwapArrow(0, 6),
+        SwapArrow(6, 0),
+      ],
     ),
     CubePattern(
       id: 'oll_l',
@@ -432,6 +485,11 @@ class PatternsData {
       orientationTip: 'Diagonal Solved Corners',
       topFaceColor: _y,
       frontFaceColor: _gr,
+      swapHint: 'Twists the 2 diagonal unsolved corners up to yellow',
+      swapArrows: const [
+        SwapArrow(2, 6),
+        SwapArrow(6, 2),
+      ],
     ),
 
     // =========================================================================
