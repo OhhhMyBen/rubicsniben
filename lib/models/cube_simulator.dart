@@ -131,6 +131,9 @@ class CubeSimulator {
         for (var i = 0; i < 3; i++) {
           _applyBaseCw('M'); // M' = 3x M
         }
+      case 'f':
+        _applyBaseCw('z');
+        _applyBaseCw('B');
       case 'u':
         _applyBaseCw('y');
         _applyBaseCw('D');

@@ -98,6 +98,16 @@ class NotationData {
       plainEnglish: 'Turn the RIGHT + MIDDLE layers DOWN together',
     ),
     MoveExplanation(
+      move: 'f',
+      shortTitle: 'Front 2 layers RIGHT',
+      plainEnglish: 'Turn the FRONT 2 layers clockwise (to the right)',
+    ),
+    MoveExplanation(
+      move: "f'",
+      shortTitle: 'Front 2 layers LEFT',
+      plainEnglish: 'Turn the FRONT 2 layers counter-clockwise (to the left)',
+    ),
+    MoveExplanation(
       move: 'u',
       shortTitle: 'Top 2 layers LEFT',
       plainEnglish: 'Turn the TOP 2 layers LEFT together',
