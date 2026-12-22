@@ -18,6 +18,16 @@ enum FrontMoveIndicator {
   fixFlipEdge,
 }
 
+class SwapArrow {
+  /// Source sticker index (0..8) on the 3x3 top grid.
+  final int from;
+
+  /// Target sticker index (0..8) on the 3x3 top grid.
+  final int to;
+
+  const SwapArrow(this.from, this.to);
+}
+
 class CubePattern {
   final String id;
   final String name;
@@ -25,6 +35,7 @@ class CubePattern {
   final PatternStep step;
   final bool isFrontView;
   final bool isFix;
+  final String? pllGroup;
 
   /// 9 stickers in row-major order (top-left to bottom-right).
   /// For top-down view: top face. For front view: front face.
@@ -52,6 +63,7 @@ class CubePattern {
   final Color frontFaceColor;
   final String? swapHint;
   final FrontMoveIndicator? frontIndicator;
+  final List<SwapArrow> swapArrows;
 
   const CubePattern({
     required this.id,
@@ -60,6 +72,7 @@ class CubePattern {
     required this.step,
     this.isFrontView = false,
     this.isFix = false,
+    this.pllGroup,
     required this.topGrid,
     required this.topStrip,
     this.bottomStrip = const [],
@@ -74,6 +87,7 @@ class CubePattern {
     required this.frontFaceColor,
     this.swapHint,
     this.frontIndicator,
+    this.swapArrows = const [],
   });
 
   String get formula => moves.join(' ');

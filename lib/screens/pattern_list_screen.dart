@@ -31,19 +31,29 @@ class PatternListScreen extends StatefulWidget {
 
 class _PatternListScreenState extends State<PatternListScreen> {
   _PatternFilter _filter = _PatternFilter.all;
+  String _pllGroupFilter = 'All';
 
-  bool get _showFilters =>
+  bool get _showFixFilters =>
       widget.step == PatternStep.firstLayer ||
       widget.step == PatternStep.secondLayer;
+
+  bool get _showPllFilters => widget.step == PatternStep.thirdLayerPll;
 
   @override
   Widget build(BuildContext context) {
     final all = PatternsData.byStep(widget.step);
-    final patterns = switch (_filter) {
-      _PatternFilter.all => all,
-      _PatternFilter.solve => all.where((p) => !p.isFix).toList(),
-      _PatternFilter.fix => all.where((p) => p.isFix).toList(),
-    };
+    final List<CubePattern> patterns;
+    if (_showFixFilters) {
+      patterns = switch (_filter) {
+        _PatternFilter.all => all,
+        _PatternFilter.solve => all.where((p) => !p.isFix).toList(),
+        _PatternFilter.fix => all.where((p) => p.isFix).toList(),
+      };
+    } else if (_showPllFilters && _pllGroupFilter != 'All') {
+      patterns = all.where((p) => p.pllGroup == _pllGroupFilter).toList();
+    } else {
+      patterns = all;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -74,7 +84,7 @@ class _PatternListScreenState extends State<PatternListScreen> {
                 color: AppTheme.textSecondaryOf(context),
               ),
             ),
-            if (_showFilters) ...[
+            if (_showFixFilters) ...[
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -96,6 +106,29 @@ class _PatternListScreenState extends State<PatternListScreen> {
                     onTap: () => setState(() => _filter = _PatternFilter.fix),
                   ),
                 ],
+              ),
+            ],
+            if (_showPllFilters) ...[
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final group in const [
+                      'All',
+                      'Edges Only',
+                      'Adjacent Corner Swap',
+                      'Diagonal Corner Swap',
+                    ]) ...[
+                      _FilterPill(
+                        label: group,
+                        selected: _pllGroupFilter == group,
+                        onTap: () => setState(() => _pllGroupFilter = group),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
               ),
             ],
             const SizedBox(height: 14),

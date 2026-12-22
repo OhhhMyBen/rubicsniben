@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/app_settings.dart';
 import '../models/cube_pattern.dart';
@@ -24,6 +25,62 @@ class TopLayerPatternWidget extends StatelessWidget {
     return settings?.mapStickerColor(raw) ?? raw;
   }
 
+  List<_RenderedArrow> _buildArrows({
+    required double cellSize,
+    required double cellGap,
+  }) {
+    final arrows = pattern.swapArrows;
+    if (arrows.isEmpty) return const [];
+
+    final handledPairs = <String>{};
+    final result = <_RenderedArrow>[];
+
+    Offset centerOf(int index) {
+      final row = index ~/ 3;
+      final col = index % 3;
+      final x = col * (cellSize + cellGap) + cellSize / 2;
+      final y = row * (cellSize + cellGap) + cellSize / 2;
+      return Offset(x, y);
+    }
+
+    for (final arrow in arrows) {
+      final forwardKey = '${arrow.from}->${arrow.to}';
+      final reverseKey = '${arrow.to}->${arrow.from}';
+      if (handledPairs.contains(forwardKey)) continue;
+
+      final isMutual = arrows.any(
+        (other) => other.from == arrow.to && other.to == arrow.from,
+      );
+      handledPairs.add(forwardKey);
+      if (isMutual) {
+        handledPairs.add(reverseKey);
+      }
+
+      final p1 = centerOf(arrow.from);
+      final p2 = centerOf(arrow.to);
+      final dx = p2.dx - p1.dx;
+      final dy = p2.dy - p1.dy;
+      final fullDist = math.sqrt(dx * dx + dy * dy);
+      final trim = cellSize * 0.24;
+      final length = (fullDist - trim).clamp(10.0, fullDist);
+      final angle = math.atan2(dy, dx);
+      final mid = Offset((p1.dx + p2.dx) / 2, (p1.dy + p2.dy) / 2);
+
+      result.add(
+        _RenderedArrow(
+          midpoint: mid,
+          length: length,
+          angle: angle,
+          isBidirectional: isMutual,
+          thickness: (cellSize * 0.1).clamp(2.0, 3.5),
+          headSize: (cellSize * 0.42).clamp(9.0, 16.0),
+        ),
+      );
+    }
+
+    return result;
+  }
+
   @override
   Widget build(BuildContext context) {
     final stripThickness = (size * 0.085).clamp(6.0, 14.0);
@@ -36,10 +93,19 @@ class TopLayerPatternWidget extends StatelessWidget {
     final borderColor = AppTheme.borderOf(context);
     final textPrimary = AppTheme.textPrimaryOf(context);
 
-    final resolvedTop = pattern.topStrip.map((c) => _resolveColor(context, c)).toList();
-    final resolvedBottom = pattern.bottomStrip.map((c) => _resolveColor(context, c)).toList();
-    final resolvedLeft = pattern.leftStrip.map((c) => _resolveColor(context, c)).toList();
-    final resolvedRight = pattern.rightStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedTop =
+        pattern.topStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedBottom =
+        pattern.bottomStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedLeft =
+        pattern.leftStrip.map((c) => _resolveColor(context, c)).toList();
+    final resolvedRight =
+        pattern.rightStrip.map((c) => _resolveColor(context, c)).toList();
+
+    final renderedArrows = _buildArrows(
+      cellSize: cellSize,
+      cellGap: cellGap,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -72,30 +138,81 @@ class TopLayerPatternWidget extends StatelessWidget {
                   SizedBox(
                     width: gridSize,
                     height: gridSize,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: List.generate(3, (row) {
-                        return Row(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: List.generate(3, (col) {
-                            final idx = row * 3 + col;
-                            final raw = pattern.topGrid[idx];
-                            final color = _resolveColor(context, raw);
-                            return Container(
-                              width: cellSize,
-                              height: cellSize,
-                              decoration: BoxDecoration(
-                                color: color,
-                                borderRadius: BorderRadius.circular(stickerRadius),
-                                border: Border.all(
-                                  color: borderColor,
-                                  width: 1,
-                                ),
-                              ),
+                          children: List.generate(3, (row) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: List.generate(3, (col) {
+                                final idx = row * 3 + col;
+                                final raw = pattern.topGrid[idx];
+                                final color = _resolveColor(context, raw);
+                                return Container(
+                                  width: cellSize,
+                                  height: cellSize,
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    borderRadius:
+                                        BorderRadius.circular(stickerRadius),
+                                    border: Border.all(
+                                      color: borderColor,
+                                      width: 1,
+                                    ),
+                                  ),
+                                );
+                              }),
                             );
                           }),
-                        );
-                      }),
+                        ),
+                        ...renderedArrows.map((a) {
+                          final boxHeight = a.headSize;
+                          return Positioned(
+                            left: a.midpoint.dx - a.length / 2,
+                            top: a.midpoint.dy - boxHeight / 2,
+                            width: a.length,
+                            height: boxHeight,
+                            child: Transform.rotate(
+                              angle: a.angle,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Container(
+                                    width: a.length - (a.headSize * 0.55),
+                                    height: a.thickness,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF0F1117),
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: a.headSize,
+                                      color: const Color(0xFF0F1117),
+                                    ),
+                                  ),
+                                  if (a.isBidirectional)
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Transform.rotate(
+                                        angle: math.pi,
+                                        child: Icon(
+                                          Icons.play_arrow_rounded,
+                                          size: a.headSize,
+                                          color: const Color(0xFF0F1117),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
                     ),
                   ),
                   SizedBox(width: gap),
@@ -156,6 +273,24 @@ class TopLayerPatternWidget extends StatelessWidget {
       ],
     );
   }
+}
+
+class _RenderedArrow {
+  final Offset midpoint;
+  final double length;
+  final double angle;
+  final bool isBidirectional;
+  final double thickness;
+  final double headSize;
+
+  const _RenderedArrow({
+    required this.midpoint,
+    required this.length,
+    required this.angle,
+    required this.isBidirectional,
+    required this.thickness,
+    required this.headSize,
+  });
 }
 
 class _HorizontalStrip extends StatelessWidget {

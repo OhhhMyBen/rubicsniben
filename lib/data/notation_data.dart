@@ -28,6 +28,11 @@ class NotationData {
       plainEnglish: 'Turn the LEFT side UP (away from you)',
     ),
     MoveExplanation(
+      move: 'L2',
+      shortTitle: 'Left side 180°',
+      plainEnglish: 'Turn the LEFT side twice (180°)',
+    ),
+    MoveExplanation(
       move: 'U',
       shortTitle: 'Top layer LEFT',
       plainEnglish: 'Turn the TOP layer LEFT (clockwise)',
@@ -68,6 +73,11 @@ class NotationData {
       plainEnglish: 'Turn the BOTTOM layer LEFT',
     ),
     MoveExplanation(
+      move: 'D2',
+      shortTitle: 'Bottom layer 180°',
+      plainEnglish: 'Turn the BOTTOM layer twice (180°)',
+    ),
+    MoveExplanation(
       move: 'r',
       shortTitle: 'Right 2 layers UP',
       plainEnglish: 'Turn the RIGHT + MIDDLE layers UP together',
@@ -76,6 +86,16 @@ class NotationData {
       move: "r'",
       shortTitle: 'Right 2 layers DOWN',
       plainEnglish: 'Turn the RIGHT + MIDDLE layers DOWN together',
+    ),
+    MoveExplanation(
+      move: 'u',
+      shortTitle: 'Top 2 layers LEFT',
+      plainEnglish: 'Turn the TOP 2 layers LEFT together',
+    ),
+    MoveExplanation(
+      move: "u'",
+      shortTitle: 'Top 2 layers RIGHT',
+      plainEnglish: 'Turn the TOP 2 layers RIGHT together',
     ),
     MoveExplanation(
       move: 'M',
@@ -91,6 +111,31 @@ class NotationData {
       move: 'M2',
       shortTitle: 'Middle slice 180°',
       plainEnglish: 'Turn the vertical MIDDLE slice twice (180°)',
+    ),
+    MoveExplanation(
+      move: 'x',
+      shortTitle: 'Tilt whole cube UP',
+      plainEnglish: 'Rotate the whole cube UP (away from you, like R)',
+    ),
+    MoveExplanation(
+      move: "x'",
+      shortTitle: 'Tilt whole cube DOWN',
+      plainEnglish: "Rotate the whole cube DOWN (toward you, like R')",
+    ),
+    MoveExplanation(
+      move: 'y',
+      shortTitle: 'Spin cube LEFT',
+      plainEnglish: 'Rotate the whole cube LEFT (like U)',
+    ),
+    MoveExplanation(
+      move: "y'",
+      shortTitle: 'Spin cube RIGHT',
+      plainEnglish: "Rotate the whole cube RIGHT (like U')",
+    ),
+    MoveExplanation(
+      move: 'y2',
+      shortTitle: 'Spin cube 180°',
+      plainEnglish: 'Rotate the whole cube 180° horizontally',
     ),
   ];
 

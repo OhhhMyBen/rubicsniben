@@ -204,7 +204,7 @@ class HomeScreen extends StatelessWidget {
               _StepCard(
                 stepNumber: '4',
                 title: '3rd Layer — Match Sides & Finish',
-                badge: '6 PLL Patterns',
+                badge: '21 PLL Patterns',
                 description:
                     'Line up the side colors around the top layer to finish the cube.',
                 previewPattern: step4Preview,
